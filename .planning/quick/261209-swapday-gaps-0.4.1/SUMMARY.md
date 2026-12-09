@@ -29,3 +29,8 @@ Built G-1, G-2, G-3, G-4, G-5, G-7, G-8 on `fix/swapday-gaps-0.4.1` (branched fr
 ## Not verified
 - Screen reader pass (VoiceOver) by a person.
 - Independent review: k0 and Codex both out of quota. Owner chose to merge and publish now; Codex reviews after 12 Dec 15:49, findings ship as 0.4.2.
+
+## Queued for 0.4.2 (with the Codex review findings, after 2026-12-12 15:49; build on owner's yes)
+- G-12 (Swapday controller, 2026-12-09): `Logo`/`LogoMark` pick dark artwork from `config.color.mode` only (`packages/react/src/Logo.tsx:31`, `:129`). With mode auto and OS dark, the light lockup renders (teal #0d3a44 on #12292e, near invisible). Fix: in auto mode use `<picture>` + `<source media="(prefers-color-scheme: dark)">` (or two images switched by CSS), no JS flash.
+- Related: Root sets `color-scheme` to the mode (`Root.tsx:174`); Swapday overrides it to `light dark` via `style`. Make auto mode emit `light dark` by default.
+- When shipped: reply in the Swapday controller thread with the version and changelog (Swapday stays pinned at 0.4.1 until then).
