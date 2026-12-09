@@ -154,7 +154,7 @@ Styles (all CC0, no attribution): \`notionists-neutral\` (default), \`lorelei-ne
 
 Shape follows roundness: softened square at low roundness, circle from 70 or in pill mode.
 
-**Props:** \`name\` (seed and label), \`src\`, \`initials\`, \`avatarStyle\`, \`size\` sm|md|lg|xl. \`AvatarGroup\` overlaps several. \`UIS.avatarSvg(seed, style)\` returns the SVG markup.`,
+**Props:** \`name\` (seed and label), \`src\`, \`initials\`, \`avatarStyle\`, \`size\` sm|md|lg|xl, \`decorative\` (hides it from screen readers when the name is written beside it). \`AvatarGroup\` overlaps several. \`UIS.avatarSvg(seed, style)\` returns the SVG markup.`,
     preview: `h('div', null, row(h(U.Avatar, { name: 'Amira Haddad', size: 'sm' }), h(U.Avatar, { name: 'Omar Said' }), h(U.Avatar, { name: 'Lina Farah', size: 'lg' }), h(U.Avatar, { name: 'Sami Karim', size: 'xl' }), h(U.AvatarGroup, { people: [{ name: 'Ava' }, { name: 'Noor' }, { name: 'Zaid' }, { name: 'Maya' }] })), row.apply(null, ['notionists-neutral', 'lorelei-neutral', 'thumbs', 'glass', 'shapes', 'initials'].map(function (st) { return h('span', { key: st, style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--ink-3)' } }, h(U.Avatar, { name: 'Your Name', avatarStyle: st, size: 'lg' }), st); })))`,
   },
   {

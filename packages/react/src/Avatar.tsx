@@ -45,17 +45,19 @@ export interface AvatarProps {
   /** Override the theme's avatar style for this avatar. */
   avatarStyle?: AvatarStyle;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Hide from screen readers when the person's name is already written next to it. */
+  decorative?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
 
-export function Avatar({ name = '', initials, src, avatarStyle, size = 'md', className, style }: AvatarProps) {
+export function Avatar({ name = '', initials, src, avatarStyle, size = 'md', decorative, className, style }: AvatarProps) {
   const { tokens } = useUIS();
   const kind = pick(avatarStyle, tokens.config.avatars?.style ?? 'notionists-neutral');
   const ini = initials ?? name.replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const svg = React.useMemo(() => (src || kind === 'initials' ? '' : avatarSvg(name || ini || 'guest', kind as Exclude<AvatarStyle, 'initials'>)), [src, kind, name, ini]);
   return (
-    <span className={cx('uis-avatar', size !== 'md' && `uis-avatar--${size}`, svg && 'uis-avatar--art', className)} style={style} title={name || undefined} role="img" aria-label={name || ini || 'Avatar'}>
+    <span className={cx('uis-avatar', size !== 'md' && `uis-avatar--${size}`, svg && 'uis-avatar--art', className)} style={style} title={name || undefined} {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name || ini || 'Avatar' })}>
       {src ? <img src={src} alt="" /> : svg ? <span className="uis-avatar__art" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} /> : ini}
     </span>
   );

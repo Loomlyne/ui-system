@@ -96,7 +96,7 @@ export function AppSidebar({ sections, user, workspace, search = true, logoPlace
       {footer}
       {user ? (
         <AccountAnchor items={accountMenu} onAccount={onAccount} defaultOpen={accountMenuOpen} className="uis-sidebar__foot uis-account" label="Account and workspace">
-          <Avatar size="sm" name={user.name} initials={user.initials} src={user.src} />
+          <Avatar size="sm" decorative name={user.name} initials={user.initials} src={user.src} />
           <span className="uis-user">
             <span className="uis-user__name">{user.name}</span>
             <span className="uis-user__meta">{workspace ? [workspace.name, workspace.plan].filter(Boolean).join(' · ') : user.meta}</span>

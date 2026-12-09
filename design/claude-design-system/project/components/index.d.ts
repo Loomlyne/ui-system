@@ -28,10 +28,12 @@ export interface AvatarProps {
     /** Override the theme's avatar style for this avatar. */
     avatarStyle?: AvatarStyle;
     size?: 'sm' | 'md' | 'lg' | 'xl';
+    /** Hide from screen readers when the person's name is already written next to it. */
+    decorative?: boolean;
     className?: string;
     style?: React.CSSProperties;
 }
-export declare function Avatar({ name, initials, src, avatarStyle, size, className, style }: AvatarProps): React.JSX.Element;
+export declare function Avatar({ name, initials, src, avatarStyle, size, decorative, className, style }: AvatarProps): React.JSX.Element;
 export declare function AvatarGroup({ people, size }: {
     people: AvatarProps[];
     size?: AvatarProps['size'];
