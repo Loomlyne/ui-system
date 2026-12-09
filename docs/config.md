@@ -65,7 +65,7 @@ See [radius.md](radius.md).
 `compact` (32/38/46 px controls), `comfortable` (36/44/52), `spacious` (40/48/56).
 
 ## sizes
-Pin px over the density values: `sm`, `md`, `lg` (control heights), `pad` (card padding), `gap`, `ring` (field focus ring width, default 4), `check` (checkbox edge width, default 1.5), `hint` (space kept under every labelled field for its hint or error, default 18 = one line, so fields line up whether or not they have a hint; unlabelled fields reserve nothing; `0` removes the slot and lets hints push). Write hints and errors as one line: a longer one wraps and pushes what is below it.
+Pin px over the density values: `sm`, `md`, `lg` (control heights), `pad` (card padding), `gap`, `ring` (field focus ring width, default 4), `check` (checkbox edge width, default 1.5), `hint` (minimum height of a hint or error line, default 18; fields keep no empty hint space unless you pass `reserveHint`, and `FormRow` lines controls up on their control box without it), `gutterPhone` `gutterTablet` `gutterDesktop` (side gutter of the app shell's main area, default 16 / 24 / 32 under 768px / under 1024px / above), `content` (`--uis-content-max`, default 960, used by `<Page width="content">`), `contentWide` (default 1280, `<Page width="wide">`).
 
 ## space
 Spacing scale in px for token exports. Default `[4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96]`.

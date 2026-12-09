@@ -2,8 +2,8 @@
 import * as React from 'react';
 import { buildTheme, NEUTRAL_STEPS, SCALE_STEPS, contrast } from '@loomlyne/ui-system-core';
 import {
-  Alert, AppShell, Avatar, AvatarGroup, Badge, Button, Card, Checkbox, Chips, Icon, Input, Kbd, Logo, Menu, NavMobile,
-  PageHeader, Popover, Progress, Reveal, Root, Select, SiteNav, Stat, Switch, Table, Tabs, Textarea, Toast, Tooltip,
+  Alert, AppShell, Avatar, AvatarGroup, Badge, Button, Card, Checkbox, Chips, FormRow, Icon, Input, Kbd, ListToolbar, Logo, Menu, NavMobile,
+  Page, PageHeader, Popover, Progress, Reveal, Root, Select, SiteNav, Stat, Switch, Table, Tabs, Textarea, Toast, Tooltip,
 } from '@loomlyne/ui-system-react';
 import type { Config } from '@/lib/state';
 
@@ -124,9 +124,12 @@ const COLUMNS = [{ key: 'client', label: 'Client' }, { key: 'project', label: 'P
 
 function Dashboard() {
   return (
-    <>
+    <Page width="full">
       <PageHeader title="Overview" description="Everything happening across your projects this month." crumbs={['Workspace', 'Overview']} actions={<><Button variant="outline" icon="download">Export</Button><Button icon="plus">New project</Button></>} />
-      <div style={{ padding: '0 32px 120px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <ListToolbar tabs={['All', 'Active', 'Archived']} addLabel="Add project" dialogTitle="Add project" dialogActions={<Button>Create project</Button>}>
+        <Input label="Project name" />
+      </ListToolbar>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
           <Card><Stat label="Revenue" value="[AMOUNT]" delta="+12%" icon="currency" /></Card>
           <Card><Stat label="Active projects" value="24" delta="+3" icon="folder" /></Card>
@@ -135,7 +138,7 @@ function Dashboard() {
         </div>
         <Table columns={COLUMNS} rows={ROWS} />
       </div>
-    </>
+    </Page>
   );
 }
 
@@ -187,6 +190,11 @@ export function ComponentsPreview({ config }: { config: Config }) {
             <Select label="Service" options={['Website', 'Branding', 'Online store']} />
           </div>
           <Textarea label="Project details" placeholder="Tell us what you are building" />
+          <FormRow>
+            <Input label="Email" type="email" placeholder="name@company.com" icon="mail" />
+            <Select label="Role" options={['Member', 'Admin', 'Viewer']} />
+            <Button icon="plus">Invite</Button>
+          </FormRow>
           <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}><Switch label="Email updates" defaultChecked /><Checkbox label="I agree" defaultChecked /><span style={{ flex: 1 }} /><Button>Send</Button></div>
         </Card>
         <Card style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

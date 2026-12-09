@@ -125,6 +125,11 @@
   --uis-h-lg: var(--control-lg);
   --uis-pad-card: 24px;
   --uis-gap: 16px;
+  --uis-gutter-phone: 16px;
+  --uis-gutter-tablet: 24px;
+  --uis-gutter-desktop: 32px;
+  --uis-content-max: 960px;
+  --uis-content-wide: 1280px;
   --uis-float-blur: none;
   --uis-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --uis-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
@@ -213,6 +218,10 @@
 .uis { font-family: var(--uis-font-body); color: var(--uis-ink); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 .uis *, .uis *::before, .uis *::after { box-sizing: border-box; }
 .uis-page { background: var(--uis-bg); color: var(--uis-ink); min-height: 100%; }
+/* Page gutter by screen width: phone under 768, tablet under 1024, desktop above (values from tokens). */
+.uis, .uis-app { --uis-gutter: var(--uis-gutter-desktop, 32px); }
+@media (max-width: 1023px) { .uis, .uis-app { --uis-gutter: var(--uis-gutter-tablet, 24px); } }
+@media (max-width: 767px) { .uis, .uis-app { --uis-gutter: var(--uis-gutter-phone, 16px); } }
 .uis :focus-visible { outline: 2px solid var(--uis-focus); outline-offset: 2px; }
 :where(.uis) .uis-icon { width: 1.25em; height: 1.25em; flex-shrink: 0; display: block; }
 .uis-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -376,6 +385,67 @@
 .uis-control--float > .uis-input--invalid ~ .uis-flabel { color: var(--uis-danger-text); }
 .uis-control--float > :is(.uis-input, .uis-select, .uis-textarea):disabled ~ .uis-flabel { color: var(--uis-ink-3); }
 
+/* Notched outline (React adds it to every floating label: Input, Select, Textarea, FieldNotch for custom controls).
+   The field's own border turns off and a fieldset draws it instead; its legend holds a hidden copy of the label,
+   so the line stops 4px before the label and starts again 4px after it. The gap is a real gap, not a painted patch,
+   so whatever sits behind (page, Card in any variant, Popover, Dialog, light or dark) shows through it.
+   The focus ring is a second notched fieldset, so the ring never crosses the label either. Plain CSS: add
+   .uis-control--notch and, after the control, <fieldset class="uis-notch" aria-hidden="true"><legend><span>Email</span></legend></fieldset>
+   plus the same with class "uis-notch uis-notch--ring". */
+.uis-control--notch > :is(.uis-input, .uis-select, .uis-textarea),
+.uis-control--notch > :is(.uis-input, .uis-select, .uis-textarea):is(:hover, :focus) { border-color: transparent; box-shadow: none; }
+.uis-notch {
+  --_ring: var(--uis-focus-ring-width);
+  position: absolute; inset: -5px 0 0; margin: 0; min-width: 0; padding-block: 0; padding-inline: calc(var(--_fl-x) - 5px) 0;
+  border: 1px solid var(--uis-line-strong); border-radius: var(--uis-r-field); pointer-events: none; overflow: hidden;
+  transition: border-color var(--uis-dur-fast) ease;
+}
+/* Ring layer: --_ring wide, centred on the band just outside the field; the legend lands at the same x as the edge's. */
+.uis-notch--ring {
+  inset: calc(-5.5px - var(--_ring) / 2) calc(-1 * var(--_ring)) calc(-1 * var(--_ring));
+  padding-inline-start: calc(var(--_fl-x) - 4px);
+  border-width: var(--_ring); border-color: transparent; border-radius: calc(var(--uis-r-field) + var(--_ring));
+}
+/* Thick rings: the label band (11px) is shorter than the ring, so keep the same centre with a taller legend. */
+.uis-notch > legend {
+  float: none; display: block; width: auto; max-width: 0.01px; height: 11px; margin: 0; padding: 0;
+  font: 600 12px/11px var(--uis-font-body); white-space: nowrap; visibility: hidden; overflow: hidden;
+  transition: max-width var(--uis-dur-fast) ease;
+}
+.uis-notch > legend > span { display: inline-block; padding-inline: 4px; }
+.uis-control--area > .uis-notch { border-radius: min(var(--uis-r-field), 20px); }
+.uis-control--area > .uis-notch--ring { border-radius: calc(min(var(--uis-r-field), 20px) + var(--_ring)); }
+/* Open the notch exactly when the label rises (same conditions as .uis-flabel above). */
+.uis-control--notch > :is(.uis-input, .uis-textarea):is(:focus, :not(:placeholder-shown), :autofill) ~ .uis-notch > legend,
+.uis-control--notch.uis-control--filled > .uis-notch > legend { max-width: calc(100% - 8px); }
+.uis-control--notch > :is(.uis-input, .uis-select, .uis-textarea):hover ~ .uis-notch:not(.uis-notch--ring) { border-color: var(--uis-ink-3); }
+.uis-control--notch > :is(.uis-input, .uis-select, .uis-textarea):focus ~ .uis-notch:not(.uis-notch--ring) { border-color: var(--uis-focus-field); }
+.uis-control--notch > :is(.uis-input, .uis-select, .uis-textarea):focus ~ .uis-notch--ring { border-color: var(--uis-focus-ring); }
+.uis-control--notch > .uis-input--invalid ~ .uis-notch:not(.uis-notch--ring) { border-color: var(--uis-danger); }
+.uis-control--notch > :is(.uis-input, .uis-select, .uis-textarea):disabled ~ .uis-notch:not(.uis-notch--ring) { border-color: var(--uis-line); }
+
+/* ---------- Form row: fields and buttons on one line ----------
+   Every control lines up on its control box, whatever sits above (a label line, a floating label) or below
+   (a hint or error, present only when there is one). Each Field becomes a 3-row subgrid: label, control, hint.
+   Columns: --uis-formrow-cols (React sets fields to 1fr and buttons to auto). Narrow rows (under 480px) stack. */
+.uis-formrow { container-type: inline-size; min-width: 0; }
+.uis-formrow__grid {
+  display: grid; grid-template-columns: var(--uis-formrow-cols, none); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto; column-gap: var(--uis-gap); row-gap: 0; align-items: start;
+}
+.uis-formrow:has(.uis-control--float):not(:has(.uis-label)) > .uis-formrow__grid { padding-top: 8px; }
+.uis-formrow__grid > * { grid-row: 2; min-width: 0; }
+.uis-formrow__grid > .uis-field { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; gap: 0; }
+.uis-formrow__grid > .uis-field > * { grid-row: 2; }
+.uis-formrow__grid > .uis-field > .uis-label { grid-row: 1; align-self: end; margin-bottom: 7px; }
+.uis-formrow__grid > .uis-field > .uis-hint { grid-row: 3; margin-top: 7px; }
+.uis-formrow__grid .uis-control--float { margin-top: 0; }
+@container (max-width: 479px) {
+  .uis-formrow__grid { display: flex; flex-direction: column; align-items: stretch; gap: var(--uis-gap); }
+  .uis-formrow__grid > .uis-field { display: flex; flex-direction: column; }
+  .uis-formrow__grid > .uis-btn { width: 100%; }
+}
+
 .uis-switch, .uis-check { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: 500 14px/1.3 var(--uis-font-body); color: var(--uis-ink); user-select: none; }
 .uis-switch input, .uis-check input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .uis-switch__track { position: relative; width: 42px; height: 24px; flex-shrink: 0; border-radius: min(var(--uis-r-control), 12px); background: var(--uis-line-strong); transition: background var(--uis-dur) var(--uis-ease-out); }
@@ -455,6 +525,10 @@
 .uis-drawer__body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .uis-drawer__foot { display: flex; gap: 12px; padding: 16px 24px 20px; border-top: 1px solid var(--uis-line); }
 .uis-dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 61; width: min(480px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 16px; padding: 28px; background: var(--uis-surface); border: 1px solid var(--uis-line); border-radius: var(--uis-r-panel); box-shadow: var(--uis-shadow-lg); color: var(--uis-ink); }
+/* Dialog phone="sheet": a bottom sheet under 768px (same rise as the nav sheet), a centred dialog above. */
+@media (max-width: 767px) {
+  .uis-dialog--sheet { inset: auto 8px 8px; transform: none; width: auto; max-height: calc(100% - 16px); overflow: auto; padding: 24px; border-radius: max(var(--uis-r-panel), 12px); animation: uis-rise var(--uis-dur-slow) var(--uis-ease-out); }
+}
 .uis-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
 .uis-tooltip { display: inline-block; padding: 7px 10px; border-radius: min(var(--uis-r-chip), 8px); background: var(--uis-inverse); color: var(--uis-inverse-ink); font: 500 12px/1.2 var(--uis-font-body); white-space: nowrap; box-shadow: var(--uis-shadow-md); pointer-events: none; }
 .uis-toast { display: flex; align-items: flex-start; gap: 12px; width: 360px; max-width: 100%; padding: 14px; padding-inline-start: 16px; border-radius: min(var(--uis-r-card), 20px); background: var(--uis-inverse); color: var(--uis-inverse-ink); box-shadow: var(--uis-shadow-lg); font: 400 14px/1.45 var(--uis-font-body); animation: uis-rise var(--uis-dur) var(--uis-ease-out); }
@@ -644,7 +718,9 @@
 .uis-app--inset { grid-template-columns: 252px minmax(0, 1fr); background: var(--uis-surface-2); padding: 10px; padding-inline-start: 0; }
 .uis-app--topbar { grid-template-rows: auto minmax(0, 1fr); }
 .uis-app--dock { grid-template-rows: auto minmax(0, 1fr); }
-.uis-app__main { min-width: 0; min-height: 0; overflow: auto; }
+/* The main area owns the page gutter: 16px phone, 24px tablet, 32px desktop (--uis-gutter, set below by width).
+   PageHeader, Tabs, Cards, Tables and everything else placed in it share that edge; no product adds side margins. */
+.uis-app__main { min-width: 0; min-height: 0; overflow: auto; padding-inline: var(--uis-gutter); padding-bottom: var(--uis-gutter); }
 .uis-app--inset .uis-app__main { background: var(--uis-bg); border: 1px solid var(--uis-line); border-radius: var(--uis-r-panel); box-shadow: var(--uis-shadow-sm); }
 .uis-app--dock .uis-app__main { position: relative; }
 .uis-app--dock .uis-app__pad { padding-bottom: 96px; }
@@ -708,6 +784,25 @@
 .uis-apphead { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 24px; }
 
 .uis-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; padding: 28px clamp(16px, 3vw, 32px) 20px; }
+/* Inside the app shell the main area owns the side gutter, so the header shares the edge with everything below it. */
+.uis-app__main .uis-pagehead { padding-inline: 0; }
+
+/* ---------- Page: content width ----------
+   --uis-content-max (960px) for settings and list pages; wide (--uis-content-wide) and full for data-heavy pages. */
+.uis-content { display: flex; flex-direction: column; gap: var(--uis-gap); width: 100%; max-width: var(--uis-content-max); min-width: 0; }
+.uis-content > * { min-width: 0; }
+.uis-content > .uis-pagehead { padding-bottom: 4px; }
+.uis-content--wide { max-width: var(--uis-content-wide); }
+.uis-content--full { max-width: none; }
+.uis-content--center { margin-inline: auto; }
+
+/* ---------- List toolbar: Tabs at the start, the add action at the end, one line ---------- */
+.uis-listbar { display: flex; align-items: center; gap: var(--uis-gap); min-width: 0; }
+.uis-listbar > .uis-tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.uis-listbar > .uis-tabs::-webkit-scrollbar { display: none; }
+.uis-listbar__add { margin-inline-start: auto; }
+/* Same outer height as segmented Tabs (h-sm + 4px padding each side + 1px border each side), so both edges line up. */
+.uis-listbar > .uis-tabs--segmented ~ .uis-listbar__add { width: calc(var(--uis-h-sm) + 10px); height: calc(var(--uis-h-sm) + 10px); border-radius: calc(var(--uis-r-control) + 4px); }
 .uis-pagehead__title { font-family: var(--uis-font-display); font-weight: var(--uis-display-weight); letter-spacing: var(--uis-display-tracking); text-transform: var(--uis-display-case); font-stretch: var(--uis-display-stretch); font-size: 28px; line-height: 1.15; margin: 0; }
 .uis-pagehead__desc { font: 400 14.5px/1.5 var(--uis-font-body); color: var(--uis-ink-2); margin: 6px 0 0; }
 .uis-pagehead__actions { display: flex; gap: 8px; flex-shrink: 0; }

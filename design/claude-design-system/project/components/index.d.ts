@@ -645,6 +645,48 @@ export declare function pick<T>(value: T | '' | 'default' | undefined | null, fa
 export declare function usePlacement(p?: Placement | 'default' | ''): Placement;
 export { resolveConfig };
 
+// layout.d.ts
+export interface FormRowProps {
+    /** Grid columns, e.g. "2fr 1fr auto". Default: 1fr per field, auto per Button. */
+    columns?: string;
+    className?: string;
+    style?: React.CSSProperties;
+    children?: React.ReactNode;
+}
+export declare function FormRow({ columns, className, style, children }: FormRowProps): React.JSX.Element;
+export interface PageProps {
+    /** 'content' (default): --uis-content-max (960px), for settings and list pages. 'wide': --uis-content-wide (1280px). 'full': no limit. */
+    width?: 'content' | 'wide' | 'full';
+    /** 'start' (default) keeps the column against the start edge; 'center' centres it. */
+    align?: 'start' | 'center';
+    as?: 'div' | 'section' | 'article';
+    className?: string;
+    style?: React.CSSProperties;
+    children?: React.ReactNode;
+}
+export declare function Page({ width, align, as: Tag, className, style, children }: PageProps): React.JSX.Element;
+export interface ListToolbarProps {
+    tabs: TabsProps['items'];
+    value?: string;
+    defaultValue?: string;
+    onChange?: (value: string) => void;
+    tabsVariant?: TabsProps['variant'];
+    /** Accessible name and tooltip of the "+" button, e.g. "Add member". */
+    addLabel?: string;
+    onAdd?: () => void;
+    /** Dialog title; defaults to addLabel. */
+    dialogTitle?: string;
+    dialogDescription?: string;
+    dialogActions?: React.ReactNode;
+    /** Controlled dialog state; leave out to let the toolbar open and close it. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+    style?: React.CSSProperties;
+    children?: React.ReactNode;
+}
+export declare function ListToolbar({ tabs, value, defaultValue, onChange, tabsVariant, addLabel, onAdd, dialogTitle, dialogDescription, dialogActions, open, onOpenChange, className, style, children }: ListToolbarProps): React.JSX.Element;
+
 // nav/back.d.ts
 interface BaseBackProps {
     sections?: NavSection[];
@@ -860,6 +902,14 @@ export interface BadgeProps {
 }
 export declare function Badge({ tone, solid, outline, dot, className, style, children }: BadgeProps): React.JSX.Element;
 export type LabelPlacement = 'float' | 'above';
+/** The notched outline for a floating label: two hidden fieldsets after the control (the edge and the focus ring) whose
+ *  legends carry a copy of the label, so the border stops 4px before the label and starts 4px after it. The gap is real,
+ *  so the surface behind (page, any Card, Popover, Dialog, light or dark) shows through. Put it inside a
+ *  `.uis-control.uis-control--float.uis-control--notch` wrapper, after the control; custom controls (a combobox,
+ *  a date picker) use it with `.uis-input` on their trigger. */
+export declare function FieldNotch({ label }: {
+    label: React.ReactNode;
+}): React.JSX.Element;
 export interface FieldProps {
     label?: string;
     hint?: string;
@@ -867,7 +917,7 @@ export interface FieldProps {
     id?: string;
     className?: string;
     style?: React.CSSProperties;
-    children?: React.ReactNode; /** Keep the one-line hint slot even without a label line (floating labels). */
+    children?: React.ReactNode; /** Keep an empty one-line hint slot when there is no hint or error (a stacked form where a later error must not move what is below). Off by default: hint space only exists when there is a hint or error. */
     reserveHint?: boolean;
 }
 export declare function Field({ label, hint, error, id, className, style, children, reserveHint }: FieldProps): React.JSX.Element;
@@ -880,10 +930,12 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
     size?: 'sm' | 'md';
     /** 'search' reads --uis-r-search, --uis-search-bg and --uis-search-border (a grey pill in atelier). */
     variant?: 'default' | 'search';
-    /** 'float' (theme default): the label is the hint inside the field and rises onto the top border when typing. 'above': a label line over the field. */
+    /** 'float' (theme default): the label is the hint inside the field and rises into a notch in the top border when typing. 'above': a label line over the field. */
     labelPlacement?: LabelPlacement;
+    /** Keep an empty hint line under the field when it has no hint or error. Default off. */
+    reserveHint?: boolean;
 }
-export declare function Input({ label, hint, error, icon, kbd, size, variant, labelPlacement, id, type, className, style, placeholder, ...rest }: InputProps): React.JSX.Element;
+export declare function Input({ label, hint, error, icon, kbd, size, variant, labelPlacement, reserveHint, id, type, className, style, placeholder, ...rest }: InputProps): React.JSX.Element;
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     label?: string;
     hint?: string;
@@ -891,15 +943,17 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
         label: string;
         value: string;
     }>;
-    labelPlacement?: LabelPlacement;
+    labelPlacement?: LabelPlacement; /** Keep an empty hint line when there is no hint. Default off. */
+    reserveHint?: boolean;
 }
-export declare function Select({ label, hint, options, labelPlacement, id, className, style, ...rest }: SelectProps): React.JSX.Element;
+export declare function Select({ label, hint, options, labelPlacement, reserveHint, id, className, style, ...rest }: SelectProps): React.JSX.Element;
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
     label?: string;
     hint?: string;
-    labelPlacement?: LabelPlacement;
+    labelPlacement?: LabelPlacement; /** Keep an empty hint line when there is no hint. Default off. */
+    reserveHint?: boolean;
 }
-export declare function Textarea({ label, hint, labelPlacement, id, className, style, placeholder, ...rest }: TextareaProps): React.JSX.Element;
+export declare function Textarea({ label, hint, labelPlacement, reserveHint, id, className, style, placeholder, ...rest }: TextareaProps): React.JSX.Element;
 export interface ToggleProps {
     label?: string;
     checked?: boolean;
@@ -1060,9 +1114,10 @@ export interface DialogProps {
     description?: string;
     open?: boolean;
     actions?: React.ReactNode;
-    onClose?: () => void;
+    onClose?: () => void; /** On phones (under 768px): 'dialog' (default) stays centred, 'sheet' rises from the bottom as a sheet. */
+    phone?: 'dialog' | 'sheet';
     className?: string;
     style?: React.CSSProperties;
     children?: React.ReactNode;
 }
-export declare function Dialog({ title, description, open, actions, onClose, className, style, children }: DialogProps): React.JSX.Element | null;
+export declare function Dialog({ title, description, open, actions, onClose, phone, className, style, children }: DialogProps): React.JSX.Element | null;

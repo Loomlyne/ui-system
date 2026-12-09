@@ -40,7 +40,7 @@ export type BackNav = 'sidebar' | 'rail' | 'inset' | 'topbar' | 'dock';
 export type AvatarStyle = 'notionists-neutral' | 'lorelei-neutral' | 'thumbs' | 'glass' | 'shapes' | 'initials';
 export type MotionIntensity = 'subtle' | 'expressive';
 export type RadiusRole = 'chip' | 'control' | 'field' | 'search' | 'card' | 'panel' | 'media' | 'shell';
-export type SizeKey = 'sm' | 'md' | 'lg' | 'pad' | 'gap' | 'ring' | 'check' | 'hint';
+export type SizeKey = 'sm' | 'md' | 'lg' | 'pad' | 'gap' | 'ring' | 'check' | 'hint' | 'gutterPhone' | 'gutterTablet' | 'gutterDesktop' | 'content' | 'contentWide';
 export type ShadowKey = 'sm' | 'md' | 'lg' | 'float';
 
 export interface BrandConfig {
@@ -171,7 +171,7 @@ export interface UIConfig {
   radius: RadiusConfig;
   type: TypeConfig;
   density: Density;
-  /** Pin control heights, card padding/gap, field focus ring width and checkbox edge width in px over the density values. */
+  /** Pin control heights, card padding/gap, field focus ring width, checkbox edge, hint line, page gutters (gutterPhone/Tablet/Desktop) and content widths (content, contentWide) in px. */
   sizes?: Partial<Record<SizeKey, number>>;
   /** Spacing scale in px for token exports. Default 4 8 12 16 20 24 32 40 48 64 80 96. */
   space?: number[];

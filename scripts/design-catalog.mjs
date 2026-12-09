@@ -17,7 +17,7 @@ var workspace = { name: 'Studio', plan: 'Pro plan' };
 function hero(child, height) { return h('div', { style: { position: 'relative', height: height || 360, overflow: 'hidden', background: 'linear-gradient(160deg, var(--neutral-700), var(--neutral-950))' } }, child); }
 function stage(child, height) { return h('div', { style: { position: 'relative', height: height || 360, overflow: 'hidden', background: 'var(--bg)' } }, child); }
 function row() { return h.apply(null, ['div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', padding: 20 } }].concat([].slice.call(arguments))); }
-function page() { return h('div', { style: { padding: 24 } }, h(U.PageHeader, { title: 'Overview', description: 'Everything at a glance.', crumbs: ['Workspace', 'Overview'], actions: h(U.Button, { icon: 'plus' }, 'New project'), style: { padding: '8px 0 20px' } }), h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 } }, h(U.Card, null, h(U.Stat, { label: 'Revenue', value: '[AMOUNT]', delta: '+12%' })), h(U.Card, null, h(U.Stat, { label: 'Projects', value: '24' })), h(U.Card, null, h(U.Stat, { label: 'Clients', value: '18' })))); }
+function page() { return h(U.Page, { width: 'full' }, h(U.PageHeader, { title: 'Overview', description: 'Everything at a glance.', crumbs: ['Workspace', 'Overview'], actions: h(U.Button, { icon: 'plus' }, 'New project'), style: { padding: '24px 0 4px' } }), h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 } }, h(U.Card, null, h(U.Stat, { label: 'Revenue', value: '[AMOUNT]', delta: '+12%' })), h(U.Card, null, h(U.Stat, { label: 'Projects', value: '24' })), h(U.Card, null, h(U.Stat, { label: 'Clients', value: '18' })))); }
 `;
 
 export const CATALOG = [
@@ -97,11 +97,13 @@ Use \`light\` and \`glass\` only on photography. One \`primary\` per view. Label
 
 **Floating label (default in every theme):** the \`label\` sits inside the field as its hint; when the field is focused or filled it moves onto the top border line on the start side (left, right in Arabic) and shrinks to 12px, text only with no background. A \`placeholder\` then shows only while focused. Select's label always sits on the border; Textarea's rests on its first line. \`labelPlacement="above"\` on a field, \`fieldLabel="above"\` on Root or \`"fields": { "label": "above" }\` in ui.config.json brings back the label line over the field. Plain CSS: \`<div class="uis-control uis-control--float"><input class="uis-input" placeholder=" " id="e"><label class="uis-flabel" for="e">Email</label></div>\`. \`type="password"\` adds a show/hide eye button on the physical right (also in RTL), 40px hit area, \`aria-pressed\`.
 
-Every labelled field keeps one line under it for the hint or error (\`--uis-hint-reserve\`, \`sizes.hint\`), so fields in a row or column line up whether or not they show a hint. Unlabelled fields reserve nothing, and \`sizes.hint: 0\` removes the slot. **Write hints and errors as one line:** a longer message wraps and pushes what is below it.
+**Notched outline:** the floated label sits in a real gap in the border, 4px clear on each side, like Material's outlined field. The gap is empty, so whatever surface the field sits on (page, Card in any surface, Popover, Dialog, light or dark) shows through; no colour is painted behind the label. Custom controls get the same notch with \`<FieldNotch label="…"/>\` (or the two \`.uis-notch\` fieldsets) inside \`.uis-control--float.uis-control--notch\`.
+
+Hint and error space exists only when there is a hint or error (since 0.4.0). To line fields up in a row, use **FormRow**, which aligns every control on its control box. \`reserveHint\` on a field brings back the old always-reserved line (\`--uis-hint-reserve\`, \`sizes.hint\`). **Write hints and errors as one line:** a longer message wraps and pushes what is below it.
 
 Corners follow \`--uis-r-field\`. Focus draws a \`--uis-focus-field\` border and a \`--uis-focus-ring-width\` ring. \`variant="search"\` reads \`--uis-r-search\`, \`--uis-search-bg\`, \`--uis-search-border\` and \`--uis-search-border-hover\` (a grey pill in atelier). **Props:** \`label\`, \`hint\`, \`error\`, \`icon\`, \`kbd\`, \`size\` sm|md, \`variant\` default|search, plus any native input attribute.
 
-Always give a visible \`label\` in forms; a placeholder is not a label. **Props:** also \`labelPlacement\` float|above.`,
+Always give a visible \`label\` in forms; a placeholder is not a label. **Props:** also \`labelPlacement\` float|above, \`reserveHint\`.`,
     preview: `row(h(U.Input, { label: 'Email', placeholder: 'you@example.com', icon: 'mail', hint: 'We reply within a day.', style: { width: 280 } }), h(U.Input, { label: 'Phone', defaultValue: '+971', error: 'Enter a full number.', style: { width: 220 } }), h(U.Input, { size: 'sm', variant: 'search', icon: 'search', placeholder: 'Search', kbd: '⌘K', style: { width: 240 } }), h(U.Input, { label: 'Password', type: 'password', defaultValue: 'example-pass', style: { width: 240 } }))`,
   },
   {
@@ -237,7 +239,7 @@ Effects: \`fade-up\` (default), \`fade\`, \`scale-in\`, \`slide-left\`, \`slide-
   },
   {
     name: 'Dialog', group: 'Overlays', height: 340,
-    readme: `A centered modal for confirmations. **Props:** \`title\`, \`description\`, \`open\`, \`actions\`, \`onClose\`, children. Put the destructive or primary action last.`,
+    readme: `A centered modal for confirmations. **Props:** \`title\`, \`description\`, \`open\`, \`actions\`, \`onClose\`, \`phone\` dialog|sheet, children. \`phone="sheet"\` turns it into a bottom sheet under 768px (used by List toolbar). Put the destructive or primary action last.`,
     preview: `stage(h(U.Dialog, { title: 'Delete project?', description: 'This removes the project and its files for everyone.', actions: h(React.Fragment, null, h(U.Button, { variant: 'ghost' }, 'Cancel'), h(U.Button, { variant: 'danger' }, 'Delete')) }), 340)`,
   },
   {
@@ -299,7 +301,9 @@ Best for studios, luxury, architecture, hospitality and one-page sites.
 
 \`variant\`: \`sidebar\` (full sidebar, default for dashboards), \`rail\` (icon rail, for tools that need width), \`inset\` (sidebar on a tinted frame, content in a floating panel), \`topbar\` (horizontal tabs, for apps with 3–6 sections), \`dock\` (floating command dock, for canvas-style editors).
 
-**Props:** \`variant\`, \`sections\` [{label, items: [{label, icon, href, active, badge}]}], \`user\` {name, meta}, \`workspace\` {name, plan}, \`search\`, \`actions\`, \`footerItems\`, \`tip\`, \`header\`, \`logoPlacement\`, children. Give it a sized parent.`,
+**Props:** \`variant\`, \`sections\` [{label, items: [{label, icon, href, active, badge}]}], \`user\` {name, meta}, \`workspace\` {name, plan}, \`search\`, \`actions\`, \`footerItems\`, \`tip\`, \`header\`, \`logoPlacement\`, children. Give it a sized parent.
+
+**Gutter:** the main area owns the side padding: \`--uis-gutter\` = 16px on phone, 24px on tablet (768–1023), 32px on desktop (\`sizes.gutterPhone\`, \`gutterTablet\`, \`gutterDesktop\`). PageHeader, Tabs and every body block share it; never add page margins in a product. Wrap the page in **Page** for the content width.`,
     preview: `h('div', { style: { height: 460 } }, h(U.AppShell, { variant: 'inset', sections: sections, user: user }, page()))`,
   },
   {
@@ -336,7 +340,34 @@ The panel is \`--uis-nav-bg\`; the current page is \`--uis-nav-active-bg\` with 
     name: 'PageHeader', group: 'Navigation: Backend', height: 150,
     readme: `The top of a backend page: breadcrumbs, title in the display face, description and actions.
 
-**Props:** \`title\`, \`description\`, \`crumbs\` (strings), \`actions\`; children also render in the actions slot.`,
+**Props:** \`title\`, \`description\`, \`crumbs\` (strings), \`actions\`; children also render in the actions slot. Inside AppShell it drops its own side padding and uses the shell gutter.`,
     preview: `h(U.PageHeader, { title: 'Invoices', description: 'Track what is paid, pending and overdue.', crumbs: ['Workspace', 'Billing'], actions: h(React.Fragment, null, h(U.Button, { variant: 'outline', icon: 'download' }, 'Export'), h(U.Button, { icon: 'plus' }, 'New invoice')) })`,
+  },
+  {
+    name: 'FormRow', group: 'Forms', height: 150,
+    readme: `An inline form row (field + field + button) where every control lines up on its control box.
+
+Labels share one row, controls share the next, hints and errors the last, so a hint under one field never pushes its neighbours. The Button matches the field height (md = 44px). Hint and error space exists only when a field has one. Under 480px of row width the row stacks and buttons go full width.
+
+Columns default to \`minmax(0, 1fr)\` for fields and \`auto\` for Button/IconButton; pass \`columns\` (a CSS grid-template-columns) to override. Plain CSS: \`<div class="uis-formrow"><div class="uis-formrow__grid" style="--uis-formrow-cols: 1fr 1fr auto">…</div></div>\`.
+
+**Props:** \`columns\`, \`className\`, \`style\`, children.`,
+    preview: `h('div', { style: { padding: 20 } }, h(U.FormRow, null, h(U.Input, { label: 'Email', type: 'email', placeholder: 'name@company.com', icon: 'mail' }), h(U.Select, { label: 'Role', options: ['Member', 'Admin', 'Viewer'] }), h(U.Button, { icon: 'plus' }, 'Invite')))`,
+  },
+  {
+    name: 'Page', group: 'Navigation: Backend', height: 220,
+    readme: `The content wrapper for a backend page: stacks PageHeader, toolbars and body with the shared gap, and caps the width at \`--uis-content-max\` (960px, \`sizes.content\`).
+
+Side padding comes from AppShell's gutter, so Page adds none. **Props:** \`width\` content (960) | wide (\`--uis-content-wide\`, 1280) | full, \`align\` start | center, \`as\`. Plain CSS: \`.uis-content\`, \`.uis-content--wide\`, \`.uis-content--full\`, \`.uis-content--center\`.`,
+    preview: `h('div', { style: { padding: 20, background: 'var(--bg)' } }, h(U.Page, { align: 'center', style: { maxWidth: 560 } }, h(U.PageHeader, { title: 'Members', description: 'People who can open this workspace.', crumbs: ['Settings', 'Members'] }), h(U.Card, null, 'Body content shares the page width and gutter.')))`,
+  },
+  {
+    name: 'ListToolbar', group: 'Navigation: Backend', height: 320,
+    readme: `**List toolbar:** segmented Tabs on the start side, a 16px gap, then an icon-only '+' on the end side, on one line. The '+' opens a Dialog on desktop and a bottom sheet on phone; pass the form as children.
+
+The tabs scroll sideways if they run out of room; the '+' never wraps. Give the add button a clear \`addLabel\` (its accessible name and tooltip), e.g. 'Add member'.
+
+**Props:** \`tabs\`, \`value\`/\`defaultValue\`, \`onChange\`, \`tabsVariant\`, \`addLabel\`, \`onAdd\`, \`dialogTitle\`, \`dialogDescription\`, \`dialogActions\`, \`open\`/\`onOpenChange\`, children (the dialog body). Plain CSS: \`.uis-listbar\` > \`.uis-tabs\` + \`.uis-listbar__add\`.`,
+    preview: `h('div', { style: { padding: 20 } }, h(U.ListToolbar, { tabs: ['All', 'Admins', 'Invited'], addLabel: 'Add member', dialogTitle: 'Add member', dialogActions: h(U.Button, null, 'Send invite') }, h(U.Input, { label: 'Email', type: 'email' })))`,
   },
 ];
