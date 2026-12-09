@@ -34,3 +34,7 @@ Built G-1, G-2, G-3, G-4, G-5, G-7, G-8 on `fix/swapday-gaps-0.4.1` (branched fr
 - G-12 (Swapday controller, 2026-12-09): `Logo`/`LogoMark` pick dark artwork from `config.color.mode` only (`packages/react/src/Logo.tsx:31`, `:129`). With mode auto and OS dark, the light lockup renders (teal #0d3a44 on #12292e, near invisible). Fix: in auto mode use `<picture>` + `<source media="(prefers-color-scheme: dark)">` (or two images switched by CSS), no JS flash.
 - Related: Root sets `color-scheme` to the mode (`Root.tsx:174`); Swapday overrides it to `light dark` via `style`. Make auto mode emit `light dark` by default.
 - When shipped: reply in the Swapday controller thread with the version and changelog (Swapday stays pinned at 0.4.1 until then).
+- G-13 (Swapday 01-10): AppSidebar draws a "Collapse sidebar" IconButton that does nothing (`nav/back.tsx:72`). Fix: render it only when `onCollapse` is given (add `collapsed`/`onCollapse`); never a dead control.
+- G-14: `TabItem.href` is typed (`primitives.tsx:253`) but Tabs always renders buttons. Fix: an item with `href` renders `<a>` with `aria-current="page"` when current.
+- G-15: AppSidebar/AppDock `accountMenu` has no title. Fix: `accountMenuTitle` (or a MenuItem `heading`) rendered as the Menu title, like the canvas "[Account]" popover.
+- G-16: Button has no `form`, `name`, `value` (`primitives.tsx:32`). Fix: pass them through to `<button>` so a Dialog button can submit an outside form.
