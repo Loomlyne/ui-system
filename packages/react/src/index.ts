@@ -3,6 +3,7 @@ export { UISContext, useUIS, cx } from './context';
 export { Icon, ICONS, ICON_STROKE, type IconName, type IconNode, type IconProps } from './Icon';
 export { Logo, LogoMark, type LogoProps, type LogoMarkProps } from './Logo';
 export * from './primitives';
+export * from './layout';
 export * from './nav/shared';
 export * from './nav/front';
 export * from './nav/back';

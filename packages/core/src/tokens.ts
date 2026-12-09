@@ -227,7 +227,7 @@ export function buildTokens(input?: UIConfigInput | UIConfig): Tokens {
     'wordmark-stretch': type.wordmark?.stretch ?? '100%',
     'focus-ring-width': pxOr(config.sizes?.ring, 4),
     'check-border': pxOr(config.sizes?.check, 1.5),
-    // Space kept under every labelled field for its hint or error, so a hint never pushes the fields below or beside it.
+    // Minimum height of a hint or error line. Fields only reserve it when asked (reserveHint); FormRow lines controls up without it.
     'hint-reserve': pxOr(config.sizes?.hint, 18),
     'hint-slot': config.sizes?.hint === 0 ? 'none' : 'block',
     'h-sm': pxOr(d.sm, DENSITY.comfortable.sm),
@@ -235,6 +235,13 @@ export function buildTokens(input?: UIConfigInput | UIConfig): Tokens {
     'h-lg': pxOr(d.lg, DENSITY.comfortable.lg),
     'pad-card': pxOr(d.pad, DENSITY.comfortable.pad),
     gap: pxOr(d.gap, DENSITY.comfortable.gap),
+    // Page side gutter owned by the app shell's main area (ui.css picks one per screen width).
+    'gutter-phone': pxOr(config.sizes?.gutterPhone, 16),
+    'gutter-tablet': pxOr(config.sizes?.gutterTablet, 24),
+    'gutter-desktop': pxOr(config.sizes?.gutterDesktop, 32),
+    // Readable width for settings and list pages (Page width="content"); "wide" for data-heavy pages.
+    'content-max': pxOr(config.sizes?.content, 960),
+    'content-wide': pxOr(config.sizes?.contentWide, 1280),
     'float-blur': glass ? 'blur(20px) saturate(180%)' : 'none',
     'ease-out': tm.easeOut || 'cubic-bezier(0.16, 1, 0.3, 1)',
     'ease-in-out': tm.easeInOut || 'cubic-bezier(0.4, 0, 0.2, 1)',

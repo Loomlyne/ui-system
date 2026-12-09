@@ -80,20 +80,36 @@ const useLabelPlacement = (own?: LabelPlacement): LabelPlacement => {
   const { tokens } = useUIS();
   return own ?? tokens.config.fields?.label ?? 'float';
 };
-/** The floating label: sits inside the field as its hint and rises onto the top border (start side) once the field is focused or filled. */
+/** The notched outline for a floating label: two hidden fieldsets after the control (the edge and the focus ring) whose
+ *  legends carry a copy of the label, so the border stops 4px before the label and starts 4px after it. The gap is real,
+ *  so the surface behind (page, any Card, Popover, Dialog, light or dark) shows through. Put it inside a
+ *  `.uis-control.uis-control--float.uis-control--notch` wrapper, after the control; custom controls (a combobox,
+ *  a date picker) use it with `.uis-input` on their trigger. */
+export function FieldNotch({ label }: { label: React.ReactNode }) {
+  return (
+    <>
+      <fieldset className="uis-notch" aria-hidden="true"><legend><span>{label}</span></legend></fieldset>
+      <fieldset className="uis-notch uis-notch--ring" aria-hidden="true"><legend><span>{label}</span></legend></fieldset>
+    </>
+  );
+}
+/** The floating label: sits inside the field as its hint and rises into the notch in the top border (start side) once the field is focused or filled. */
 const FloatLabel = ({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) => (
-  <label className="uis-flabel" htmlFor={htmlFor}><span>{children}</span></label>
+  <>
+    <FieldNotch label={children} />
+    <label className="uis-flabel" htmlFor={htmlFor}><span>{children}</span></label>
+  </>
 );
 
-export interface FieldProps { label?: string; hint?: string; error?: string; id?: string; className?: string; style?: React.CSSProperties; children?: React.ReactNode; /** Keep the one-line hint slot even without a label line (floating labels). */ reserveHint?: boolean }
+export interface FieldProps { label?: string; hint?: string; error?: string; id?: string; className?: string; style?: React.CSSProperties; children?: React.ReactNode; /** Keep an empty one-line hint slot when there is no hint or error (a stacked form where a later error must not move what is below). Off by default: hint space only exists when there is a hint or error. */ reserveHint?: boolean }
 export function Field({ label, hint, error, id, className, style, children, reserveHint }: FieldProps) {
   return (
     <div className={cx('uis-field', className)} style={style}>
       {label ? <label className="uis-label" htmlFor={id}>{label}</label> : null}
       {children}
-      {/* A labelled field keeps one line for its hint or error (--uis-hint-reserve), so a hint never moves the fields around it.
-          Unlabelled fields reserve nothing; sizes.hint = 0 hides the empty slot (--uis-hint-slot). */}
-      {error ? <span className="uis-hint uis-hint--error">{error}</span> : hint ? <span className="uis-hint">{hint}</span> : label || reserveHint ? <span className="uis-hint" aria-hidden /> : null}
+      {/* Hint or error space exists only when there is one (or when reserveHint asks for an empty line, --uis-hint-reserve high).
+          Side by side, FormRow lines fields up on their control box, so a hint under one never moves the others. */}
+      {error ? <span className="uis-hint uis-hint--error">{error}</span> : hint ? <span className="uis-hint">{hint}</span> : reserveHint ? <span className="uis-hint" aria-hidden /> : null}
     </div>
   );
 }
@@ -107,10 +123,12 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   size?: 'sm' | 'md';
   /** 'search' reads --uis-r-search, --uis-search-bg and --uis-search-border (a grey pill in atelier). */
   variant?: 'default' | 'search';
-  /** 'float' (theme default): the label is the hint inside the field and rises onto the top border when typing. 'above': a label line over the field. */
+  /** 'float' (theme default): the label is the hint inside the field and rises into a notch in the top border when typing. 'above': a label line over the field. */
   labelPlacement?: LabelPlacement;
+  /** Keep an empty hint line under the field when it has no hint or error. Default off. */
+  reserveHint?: boolean;
 }
-export function Input({ label, hint, error, icon, kbd, size = 'md', variant = 'default', labelPlacement, id, type, className, style, placeholder, ...rest }: InputProps) {
+export function Input({ label, hint, error, icon, kbd, size = 'md', variant = 'default', labelPlacement, reserveHint, id, type, className, style, placeholder, ...rest }: InputProps) {
   const fid = useFieldId(id);
   const placement = useLabelPlacement(labelPlacement);
   const float = !!label && placement === 'float';
@@ -118,7 +136,7 @@ export function Input({ label, hint, error, icon, kbd, size = 'md', variant = 'd
   const isPassword = type === 'password';
   const [shown, setShown] = React.useState(false);
   const control = (
-    <div className={cx('uis-control', icon && 'uis-control--icon', kbd && 'uis-control--kbd', isPassword && 'uis-control--reveal', float && 'uis-control--float', float && size === 'sm' && 'uis-control--float-sm')}>
+    <div className={cx('uis-control', icon && 'uis-control--icon', kbd && 'uis-control--kbd', isPassword && 'uis-control--reveal', float && 'uis-control--float uis-control--notch', float && size === 'sm' && 'uis-control--float-sm')}>
       {icon ? <Icon name={icon} /> : null}
       {/* A floating label needs a placeholder (a space if none) so :placeholder-shown tells empty from filled. */}
       <input id={fid} type={isPassword && shown ? 'text' : type} className={cx('uis-input', size === 'sm' && 'uis-input--sm', variant === 'search' && 'uis-input--search', error && 'uis-input--invalid')} aria-invalid={error ? true : undefined} placeholder={float ? placeholder || ' ' : placeholder} {...rest} />
@@ -131,19 +149,19 @@ export function Input({ label, hint, error, icon, kbd, size = 'md', variant = 'd
       ) : null}
     </div>
   );
-  if (!label && !hint && !error) return <div className={className} style={style}>{control}</div>;
-  return <Field label={float ? undefined : label} reserveHint={float} hint={hint} error={error} id={fid} className={className} style={style}>{control}</Field>;
+  if (!label && !hint && !error && !reserveHint) return <div className={className} style={style}>{control}</div>;
+  return <Field label={float ? undefined : label} reserveHint={reserveHint} hint={hint} error={error} id={fid} className={className} style={style}>{control}</Field>;
 }
 
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> { label?: string; hint?: string; options: Array<string | { label: string; value: string }>; labelPlacement?: LabelPlacement }
-export function Select({ label, hint, options, labelPlacement, id, className, style, ...rest }: SelectProps) {
+export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> { label?: string; hint?: string; options: Array<string | { label: string; value: string }>; labelPlacement?: LabelPlacement; /** Keep an empty hint line when there is no hint. Default off. */ reserveHint?: boolean }
+export function Select({ label, hint, options, labelPlacement, reserveHint, id, className, style, ...rest }: SelectProps) {
   const fid = useFieldId(id);
   // A select always shows a value, so its floating label always sits on the border.
   const placement = useLabelPlacement(labelPlacement);
   const float = !!label && placement === 'float';
   return (
-    <Field label={float ? undefined : label} reserveHint={float} hint={hint} id={fid} className={className} style={style}>
-      <div className={cx('uis-control', float && 'uis-control--float uis-control--filled')}>
+    <Field label={float ? undefined : label} reserveHint={reserveHint} hint={hint} id={fid} className={className} style={style}>
+      <div className={cx('uis-control', float && 'uis-control--float uis-control--notch uis-control--filled')}>
         <select id={fid} className="uis-select" {...rest}>
           {options.map((o) => {
             const opt = typeof o === 'string' ? { label: o, value: o } : o;
@@ -157,15 +175,15 @@ export function Select({ label, hint, options, labelPlacement, id, className, st
   );
 }
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> { label?: string; hint?: string; labelPlacement?: LabelPlacement }
-export function Textarea({ label, hint, labelPlacement, id, className, style, placeholder, ...rest }: TextareaProps) {
+export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> { label?: string; hint?: string; labelPlacement?: LabelPlacement; /** Keep an empty hint line when there is no hint. Default off. */ reserveHint?: boolean }
+export function Textarea({ label, hint, labelPlacement, reserveHint, id, className, style, placeholder, ...rest }: TextareaProps) {
   const fid = useFieldId(id);
   const placement = useLabelPlacement(labelPlacement);
   const float = !!label && placement === 'float';
   return (
-    <Field label={float ? undefined : label} reserveHint={float} hint={hint} id={fid} className={className} style={style}>
+    <Field label={float ? undefined : label} reserveHint={reserveHint} hint={hint} id={fid} className={className} style={style}>
       {float ? (
-        <div className="uis-control uis-control--float uis-control--area">
+        <div className="uis-control uis-control--float uis-control--notch uis-control--area">
           <textarea id={fid} className="uis-textarea" placeholder={placeholder || ' '} {...rest} />
           <FloatLabel htmlFor={fid}>{label}</FloatLabel>
         </div>
@@ -371,13 +389,13 @@ export function Drawer({ title, open = true, side = 'end', floating, footer, onC
   );
 }
 
-export interface DialogProps { title?: string; description?: string; open?: boolean; actions?: React.ReactNode; onClose?: () => void; className?: string; style?: React.CSSProperties; children?: React.ReactNode }
-export function Dialog({ title, description, open = true, actions, onClose, className, style, children }: DialogProps) {
+export interface DialogProps { title?: string; description?: string; open?: boolean; actions?: React.ReactNode; onClose?: () => void; /** On phones (under 768px): 'dialog' (default) stays centred, 'sheet' rises from the bottom as a sheet. */ phone?: 'dialog' | 'sheet'; className?: string; style?: React.CSSProperties; children?: React.ReactNode }
+export function Dialog({ title, description, open = true, actions, onClose, phone = 'dialog', className, style, children }: DialogProps) {
   if (!open) return null;
   return (
     <>
       <Scrim onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} className={cx('uis-dialog', className)} style={style}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cx('uis-dialog', phone === 'sheet' && 'uis-dialog--sheet', className)} style={style}>
         {title ? <h2 className="uis-h3">{title}</h2> : null}
         {description ? <p className="uis-body-s uis-muted">{description}</p> : null}
         {children}
