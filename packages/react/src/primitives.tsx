@@ -1,18 +1,23 @@
 import * as React from 'react';
 import { cx, useUIS } from './context';
 import { Icon, type IconName } from './Icon';
+import { menuKeys, useOverlayFocus } from './overlay';
 
 type Anchorish = { href?: string; onClick?: React.MouseEventHandler; target?: string };
 
 /* ---------- Button ---------- */
 export interface ButtonProps extends Anchorish {
   variant?: 'primary' | 'accent' | 'secondary' | 'outline' | 'ghost' | 'soft' | 'danger' | 'light' | 'glass';
+  /** Colour tone for the quiet variants (outline, ghost): 'danger' for destructive actions that should not shout. */
+  tone?: 'danger';
   size?: 'sm' | 'md' | 'lg';
   icon?: IconName | string;
   iconRight?: IconName | string;
   iconOnly?: boolean;
   block?: boolean;
   disabled?: boolean;
+  /** Pending: keeps the label, shows a spinner, sets aria-busy and disables the button. */
+  loading?: boolean;
   type?: 'button' | 'submit' | 'reset';
   label?: string;
   className?: string;
@@ -20,18 +25,23 @@ export interface ButtonProps extends Anchorish {
   children?: React.ReactNode;
 }
 
-export function Button({ variant = 'primary', size = 'md', icon, iconRight, iconOnly, block, disabled, type = 'button', label, href, onClick, target, className, style, children }: ButtonProps) {
-  const cls = cx('uis-btn', `uis-btn--${variant}`, size !== 'md' && `uis-btn--${size}`, iconOnly && 'uis-btn--icon', block && 'uis-btn--block', className);
+export function Spinner({ size, label, className, style }: { size?: number; label?: string; className?: string; style?: React.CSSProperties }) {
+  return <Icon name="loading" size={size} label={label} className={cx('uis-spinner', className)} style={style} />;
+}
+
+export function Button({ variant = 'primary', tone, size = 'md', icon, iconRight, iconOnly, block, disabled, loading, type = 'button', label, href, onClick, target, className, style, children }: ButtonProps) {
+  const cls = cx('uis-btn', `uis-btn--${variant}`, tone && `uis-btn--tone-${tone}`, size !== 'md' && `uis-btn--${size}`, iconOnly && 'uis-btn--icon', block && 'uis-btn--block', loading && 'uis-btn--loading', className);
+  const off = disabled || loading;
   const content = (
     <>
-      {icon ? <Icon name={icon} /> : null}
+      {loading ? <Spinner /> : icon ? <Icon name={icon} /> : null}
       {iconOnly ? null : children}
       {iconRight && !iconOnly ? <Icon name={iconRight} /> : null}
     </>
   );
   const aria = iconOnly ? label ?? (typeof children === 'string' ? children : undefined) : undefined;
-  if (href) return <a className={cls} href={href} onClick={onClick} target={target} style={style} aria-label={aria} aria-disabled={disabled || undefined}>{content}</a>;
-  return <button className={cls} type={type} onClick={onClick} disabled={disabled} style={style} aria-label={aria}>{content}</button>;
+  if (href) return <a className={cls} href={off ? undefined : href} onClick={off ? undefined : onClick} target={target} style={style} aria-label={aria} aria-disabled={off || undefined} aria-busy={loading || undefined} role={off ? 'link' : undefined}>{content}</a>;
+  return <button className={cls} type={type} onClick={onClick} disabled={off} style={style} aria-label={aria} aria-busy={loading || undefined}>{content}</button>;
 }
 
 export interface IconButtonProps extends Anchorish {
@@ -336,24 +346,87 @@ export function Table({ columns, rows, className, style }: TableProps) {
 }
 
 /* ---------- Overlays ---------- */
-export function Popover({ title, className, style, children }: { title?: string; className?: string; style?: React.CSSProperties; children?: React.ReactNode }) {
+export interface PopoverProps {
+  title?: string;
+  /** Hide with false. Default true. */
+  open?: boolean;
+  /** Called on Escape and when focus or a click leaves the popover. Focus goes back to the trigger on Escape. Tab is never trapped: it moves on and the popover closes. */
+  onClose?: () => void;
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}
+export function Popover({ title, open = true, onClose, className, style, children }: PopoverProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const close = React.useRef(onClose);
+  close.current = onClose;
+  React.useEffect(() => {
+    if (!open || !onClose || typeof document === 'undefined') return;
+    const prev = document.activeElement as HTMLElement | null;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      close.current?.();
+      if (prev && prev.isConnected) prev.focus({ preventScroll: true });
+    };
+    const down = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node) && !(prev && prev.contains(e.target as Node))) close.current?.();
+    };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', down);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', down); };
+  }, [open, !onClose]);
+  if (!open) return null;
+  const leave = onClose ? (e: React.FocusEvent<HTMLDivElement>) => {
+    const to = e.relatedTarget as Node | null;
+    if (to && !e.currentTarget.contains(to)) onClose();
+  } : undefined;
   return (
-    <div className={cx('uis-float', 'uis-popover', className)} style={style}>
+    <div ref={ref} className={cx('uis-float', 'uis-popover', className)} style={style} onBlur={leave}>
       {title ? <p className="uis-popover__title">{title}</p> : null}
       {children}
     </div>
   );
 }
 
-export interface MenuItem { label: string; icon?: IconName | string; href?: string; kbd?: string; onClick?: () => void }
-export function Menu({ items, className, style }: { items: MenuItem[]; className?: string; style?: React.CSSProperties }) {
+export interface MenuItem {
+  label?: string;
+  icon?: IconName | string;
+  href?: string;
+  kbd?: string;
+  onClick?: () => void;
+  /** 'danger' for destructive items (sign out, delete). Text uses --uis-danger-text. */
+  tone?: 'danger';
+  disabled?: boolean;
+  /** A divider line instead of an item: { separator: true }. */
+  separator?: boolean;
+}
+export interface MenuProps {
+  items: MenuItem[];
+  /** Accessible name of the menu. */
+  label?: string;
+  /** Move focus to the first item on mount (menus opened from a button). Default false. */
+  autoFocus?: boolean;
+  /** Called on Escape, and after an item is chosen. */
+  onClose?: () => void;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export function Menu({ items, label, autoFocus, onClose, className, style }: MenuProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  useOverlayFocus(ref, !!(autoFocus || onClose), { onEscape: onClose, initial: autoFocus ? 'first' : 'none' });
+  /* Roving focus: one item is in the Tab order, arrows move between the rest. */
+  const firstIdx = items.findIndex((it) => !it.separator && !it.disabled);
   return (
-    <div role="menu" className={cx('uis-menu', className)} style={style}>
-      {items.map((it, i) => (
-        <a key={i} role="menuitem" className="uis-menu__item" href={it.href ?? '#'} onClick={it.onClick ? (e) => { e.preventDefault(); it.onClick!(); } : undefined}>
-          {it.icon ? <Icon name={it.icon} /> : null}{it.label}{it.kbd ? <span className="uis-kbd">{it.kbd}</span> : null}
-        </a>
-      ))}
+    <div ref={ref} role="menu" aria-label={label} className={cx('uis-menu', className)} style={style} onKeyDown={menuKeys}>
+      {items.map((it, i) => {
+        if (it.separator) return <div key={i} role="separator" className="uis-menu__sep" />;
+        const cls = cx('uis-menu__item', it.tone === 'danger' && 'uis-menu__item--danger');
+        const inner = <>{it.icon ? <Icon name={it.icon} /> : null}{it.label}{it.kbd ? <span className="uis-kbd">{it.kbd}</span> : null}</>;
+        const choose = () => { it.onClick?.(); onClose?.(); };
+        if (it.href && !it.disabled) return <a key={i} role="menuitem" tabIndex={i === firstIdx ? 0 : -1} className={cls} href={it.href} onClick={it.onClick || onClose ? choose : undefined}>{inner}</a>;
+        return <button key={i} type="button" role="menuitem" tabIndex={i === firstIdx ? 0 : -1} className={cls} aria-disabled={it.disabled || undefined} onClick={it.disabled ? undefined : choose}>{inner}</button>;
+      })}
     </div>
   );
 }
@@ -373,11 +446,13 @@ export function Scrim({ onClick }: { onClick?: () => void }) {
 export interface DrawerProps { title?: string; open?: boolean; /** 'end' (default) or 'start': the side it opens from, mirrored in right-to-left. 'right' and 'left' are the older names for end and start. */
   side?: 'end' | 'start' | 'right' | 'left'; floating?: boolean; footer?: React.ReactNode; onClose?: () => void; scrim?: boolean; className?: string; style?: React.CSSProperties; children?: React.ReactNode }
 export function Drawer({ title, open = true, side = 'end', floating, footer, onClose, scrim = true, className, style, children }: DrawerProps) {
+  const ref = React.useRef<HTMLElement>(null);
+  useOverlayFocus(ref, open, { trap: true, onEscape: onClose, initial: 'panel' });
   if (!open) return null;
   return (
     <>
       {scrim ? <Scrim onClick={onClose} /> : null}
-      <aside role="dialog" aria-label={title} className={cx('uis-drawer', side === 'left' ? 'uis-drawer--left' : side === 'start' && 'uis-drawer--start', floating && 'uis-drawer--floating', className)} style={style}>
+      <aside ref={ref} tabIndex={-1} role="dialog" aria-label={title} className={cx('uis-drawer', side === 'left' ? 'uis-drawer--left' : side === 'start' && 'uis-drawer--start', floating && 'uis-drawer--floating', className)} style={style}>
         <div className="uis-drawer__head">
           <h2 className="uis-drawer__title">{title}</h2>
           <IconButton icon="x" label="Close" onClick={onClose} />
@@ -391,11 +466,14 @@ export function Drawer({ title, open = true, side = 'end', floating, footer, onC
 
 export interface DialogProps { title?: string; description?: string; open?: boolean; actions?: React.ReactNode; onClose?: () => void; /** On phones (under 768px): 'dialog' (default) stays centred, 'sheet' rises from the bottom as a sheet. */ phone?: 'dialog' | 'sheet'; className?: string; style?: React.CSSProperties; children?: React.ReactNode }
 export function Dialog({ title, description, open = true, actions, onClose, phone = 'dialog', className, style, children }: DialogProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  /* Focus moves to the dialog, Tab stays inside, Escape closes, focus returns to the trigger. */
+  useOverlayFocus(ref, open, { trap: true, onEscape: onClose, initial: 'panel' });
   if (!open) return null;
   return (
     <>
       <Scrim onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} className={cx('uis-dialog', phone === 'sheet' && 'uis-dialog--sheet', className)} style={style}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cx('uis-dialog', phone === 'sheet' && 'uis-dialog--sheet', className)} style={style}>
         {title ? <h2 className="uis-h3">{title}</h2> : null}
         {description ? <p className="uis-body-s uis-muted">{description}</p> : null}
         {children}

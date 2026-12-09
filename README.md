@@ -91,7 +91,7 @@ Install once, then it works in every repo, local or cloud:
 | `density` | `compact`, `comfortable`, `spacious` | Control heights and card padding. |
 | `surface.float` | `solid`, `glass` | Floating navs, docks and popovers. |
 | `surface.shadow` / `border` | `none`…`deep` / `hairline`, `none` | Depth and card borders. |
-| `brand.*` | wordmark, caption, mark, variant, placement, logoSrc, markSrc… | The logo everywhere, see below. |
+| `brand.*` | wordmark, caption, mark, variant, placement, logoSrc, markSrc, logoSrcDark, markSrcDark… | The logo everywhere, see below. |
 | `avatars.style` | `notionists-neutral`, `lorelei-neutral`, `thumbs`, `glass`, `shapes`, `initials` | DiceBear style for people without a photo. |
 | `motion.enabled` / `intensity` | boolean / `subtle`, `expressive` | anime.js entrances and counters. |
 | `nav.front` / `nav.back` | `island`, `bar`, `stacked`, `dock`, `minimal` / `sidebar`, `rail`, `inset`, `topbar`, `dock` | Default website nav and app shell. |
@@ -100,7 +100,7 @@ Full reference: [docs/config.md](docs/config.md). Themes, ways of designing (`"t
 
 ## Logos
 
-Four arrangements (`lockup`, `stacked`, `mark`, `wordmark`), five generated marks until the client's logo exists (`monogram`, `ring`, `spark`, `stack`, `orbit`), and real logos through `logoSrc` (full logo) and `markSrc` (mark only). Placement (`left`, `center`, `right`) is set once and every nav follows; each nav can still override it. [docs/logo.md](docs/logo.md)
+Four arrangements (`lockup`, `stacked`, `mark`, `wordmark`), five generated marks until the client's logo exists (`monogram`, `ring`, `spark`, `stack`, `orbit`), and real logos through `logoSrc` (full logo) and `markSrc` (mark only), with optional `logoSrcDark` / `markSrcDark` for dark mode. Placement (`left`, `center`, `right`) is set once and every nav follows; each nav can still override it. [docs/logo.md](docs/logo.md)
 
 ## Navigation
 

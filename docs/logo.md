@@ -19,6 +19,7 @@ Placeholders that feel finished until the client's logo exists:
 { "brand": { "logoSrc": "/brand/logo.svg", "markSrc": "/brand/mark.svg" } }
 ```
 - `logoSrc` replaces the lockup, stacked and wordmark arrangements.
+- `logoSrcDark` and `markSrcDark` replace them when the mode is dark; without them dark mode keeps the light images.
 - `markSrc` replaces the mark everywhere (rails, docks, `variant: mark`) unless a specific generated mark is requested.
 - Or inline SVG: `markSvg: "<svg viewBox='0 0 32 32'>…fill='currentColor'…</svg>"`.
 - In Claude Design: upload the image to the canvas, copy its link, paste it into the board's Tweaks `logoSrc` / `markSrc`.

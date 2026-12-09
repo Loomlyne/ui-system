@@ -8,7 +8,7 @@ UI System is a brand-agnostic design system. It ships structure, not a brand: ev
 | Themes | Ways of designing on top of the engine: `neutral` (the default, no opinions), `ledger` (round and clean) and `atelier` (sharp and editorial). Not tied to a product. | Root `theme` |
 | Kinds | What you build, picked separately: shop, app, website, booking, portfolio. Each names its pages and questions; sets no values. | Root `kind` |
 | 41 components | Buttons, forms, feedback, data, overlays, 6 website navs, 5 app shells, motion. | Components in this design system |
-| Icons | Hugeicons free stroke-rounded set (MIT), 85 named icons. | `UIS.Icon`, Assets › Icons |
+| Icons | Hugeicons free stroke-rounded set (MIT), 86 named icons. | `UIS.Icon`, Assets › Icons |
 | Marks and avatars | Placeholder logo marks until the client's logo exists; DiceBear avatars for people without a photo. | Assets › Marks, Avatars |
 
 The working canvas is **UI System · Canvas**: Start here (the theme, kind and brand questions), Foundations, Components, Patterns, Navigation, Use cases, Themes (one sheet per theme, products shown as skins side by side) and Kinds (page sets), every board driven by the same Tweaks.
@@ -104,7 +104,7 @@ What you build, picked separately from the theme; any kind works in any theme an
 
 - Variants: `lockup` (mark + wordmark, the default in navs), `stacked` (splash, covers, footers only), `mark` (rails, docks, favicons, tight mobile bars), `wordmark`.
 - Generated marks until the client's logo exists: `monogram` (initials in a tile whose corners follow roundness), `ring`, `spark`, `stack`, `orbit`, or `none`.
-- The client's real logo: upload it and pass `logoSrc` (full logo) and `markSrc` (mark only) on Root. Never redraw a real company's mark.
+- The client's real logo: upload it and pass `logoSrc` (full logo) and `markSrc` (mark only) on Root, plus `logoSrcDark` / `markSrcDark` for dark mode. Never redraw a real company's mark.
 - `markTone="current"` follows the text color (works on images and dark bars); `primary` fills the mark with the brand color.
 - Placement: `logoPlacement` left|center|right on Root sets the default for every nav; each nav also takes its own `logoPlacement`.
 - Keep clear space equal to the mark's height. Minimum: mark 20px, lockup 96px wide.

@@ -21,6 +21,8 @@ Optional: what you build, `shop`, `app`, `website`, `booking` or `portfolio`. Se
 | `mark` | `monogram` `ring` `spark` `stack` `orbit` `none` `custom` | `monogram` | Generated mark. `custom` uses `markSrc` or `markSvg`. |
 | `logoSrc` | URL | | Full logo image. Replaces the generated lockup in every nav. |
 | `markSrc` | URL | | Mark-only image for rails, docks, favicons and `variant: mark`. |
+| `logoSrcDark` | URL | `logoSrc` | Full logo used in dark mode. |
+| `markSrcDark` | URL | `markSrc` | Mark used in dark mode. |
 | `markSvg` | SVG string | | Inline SVG mark. Use `currentColor` so it follows the text color. |
 | `variant` | `lockup` `stacked` `mark` `wordmark` | `lockup` | Default arrangement. |
 | `placement` | `left` `center` `right` | `left` | Default logo position in every nav. Logical: `left` is the start side, `right` the end side, so Arabic (`dir="rtl"`) mirrors it ([rtl.md](rtl.md)). |

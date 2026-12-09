@@ -82,6 +82,14 @@
 .uis-btn--icon.uis-btn--sm { width: var(--uis-h-sm); }
 .uis-btn--icon.uis-btn--lg { width: var(--uis-h-lg); }
 .uis-btn--block { width: 100%; }
+/* tone="danger" on the quiet variants: destructive without shouting. */
+.uis-btn--outline.uis-btn--tone-danger { --_ink: var(--uis-danger-text); --_bd: var(--uis-danger-soft); }
+.uis-btn--ghost.uis-btn--tone-danger { --_ink: var(--uis-danger-text); }
+:is(.uis-btn--outline, .uis-btn--ghost).uis-btn--tone-danger:hover { --_bg: var(--uis-danger-soft); --_ink: var(--uis-danger-soft-ink); }
+/* loading: label stays, spinner replaces the leading icon, the button is disabled but keeps full opacity. */
+.uis-btn--loading:disabled, .uis-btn--loading[aria-disabled="true"] { opacity: 1; cursor: progress; }
+.uis-spinner { animation: uis-spin 0.8s linear infinite; flex-shrink: 0; }
+@keyframes uis-spin { to { rotate: 360deg; } }
 
 /* Icon-only button used inside navs and toolbars */
 .uis-iconbtn { position: relative; display: inline-grid; place-items: center; width: var(--uis-h-sm); height: var(--uis-h-sm); flex-shrink: 0; padding: 0; border: 0; border-radius: var(--uis-r-control); background: transparent; color: inherit; cursor: pointer; transition: background var(--uis-dur-fast) ease; text-decoration: none; }
@@ -302,6 +310,18 @@
 .uis-menu__item:hover { background: var(--uis-surface-3); }
 .uis-menu__item .uis-icon { color: var(--uis-ink-3); width: 18px; height: 18px; }
 .uis-menu__item .uis-kbd { margin-inline-start: auto; }
+button.uis-menu__item { width: 100%; border: 0; background: transparent; text-align: start; }
+.uis-menu__item:focus-visible { background: var(--uis-surface-3); outline-offset: -2px; }
+.uis-menu__item[aria-disabled="true"] { opacity: 0.45; cursor: default; pointer-events: none; }
+.uis-menu__item--danger, .uis-menu__item--danger .uis-icon { color: var(--uis-danger-text); }
+.uis-menu__item--danger:is(:hover, :focus-visible) { background: var(--uis-danger-soft); }
+.uis-menu__item--danger:is(:hover, :focus-visible), .uis-menu__item--danger:is(:hover, :focus-visible) .uis-icon { color: var(--uis-danger-soft-ink); }
+.uis-menu__sep { height: 1px; margin: 4px 8px; background: var(--uis-line); }
+/* A menu anchored to its button: opens above it (account foot, dock avatar). */
+.uis-anchor { position: relative; display: flex; }
+.uis-anchor > button { flex: 1; }
+.uis-anchor__menu { position: absolute; inset-inline: 0; bottom: calc(100% + 8px); z-index: 30; padding: 6px; border-radius: min(var(--uis-r-panel), 16px); color: var(--uis-ink); animation: uis-pop var(--uis-dur) var(--uis-ease-out); transform-origin: bottom center; }
+.uis-anchor--end > .uis-anchor__menu { inset-inline: auto 0; min-width: 224px; bottom: calc(100% + 14px); }
 .uis-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .uis-chip { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--uis-r-control); background: var(--uis-surface-3); color: var(--uis-ink); font: 500 14.5px/1 var(--uis-font-body); text-decoration: none; white-space: nowrap; }
 .uis-chip:hover { background: var(--uis-line); }
@@ -319,6 +339,7 @@
 @media (max-width: 767px) {
   .uis-dialog--sheet { inset: auto 8px 8px; transform: none; width: auto; max-height: calc(100% - 16px); overflow: auto; padding: 24px; border-radius: max(var(--uis-r-panel), 12px); animation: uis-rise var(--uis-dur-slow) var(--uis-ease-out); }
 }
+.uis-dialog:focus, .uis-drawer:focus { outline: none; }
 .uis-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
 .uis-tooltip { display: inline-block; padding: 7px 10px; border-radius: min(var(--uis-r-chip), 8px); background: var(--uis-inverse); color: var(--uis-inverse-ink); font: 500 12px/1.2 var(--uis-font-body); white-space: nowrap; box-shadow: var(--uis-shadow-md); pointer-events: none; }
 .uis-toast { display: flex; align-items: flex-start; gap: 12px; width: 360px; max-width: 100%; padding: 14px; padding-inline-start: 16px; border-radius: min(var(--uis-r-card), 20px); background: var(--uis-inverse); color: var(--uis-inverse-ink); box-shadow: var(--uis-shadow-lg); font: 400 14px/1.45 var(--uis-font-body); animation: uis-rise var(--uis-dur) var(--uis-ease-out); }
@@ -538,6 +559,7 @@
 .uis-navitem[aria-current="page"] .uis-navitem__badge { background: var(--uis-primary); color: var(--uis-primary-ink); }
 .uis-sidebar__foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 6px 2px; border-top: 1px solid var(--uis-line); }
 .uis-account { width: 100%; padding: 10px 8px; border: 0; border-top: 1px solid var(--uis-line); background: transparent; color: var(--uis-ink); text-align: start; font-family: var(--uis-font-body); cursor: pointer; border-radius: 0; }
+.uis-sidebar > .uis-anchor { margin-top: auto; }
 .uis-account:hover { background: var(--uis-surface-3); border-radius: min(var(--uis-r-control), 14px); border-top-color: transparent; }
 .uis-user { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .uis-user__name { font: 600 13.5px/1.2 var(--uis-font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -571,6 +593,8 @@
 .uis-appdock__search { display: inline-flex; align-items: center; gap: 10px; height: 42px; padding-block: 0; padding-inline: 14px 10px; border-radius: var(--uis-r-control); background: var(--uis-surface-3); color: var(--uis-ink-3); font: 500 14px/1 var(--uis-font-body); min-width: 200px; cursor: pointer; border: 0; }
 .uis-appdock__search .uis-kbd { margin-inline-start: auto; }
 .uis-appdock__search .uis-icon { width: 17px; height: 17px; }
+.uis-appdock__account { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: var(--uis-r-control); background: transparent; color: inherit; cursor: pointer; }
+.uis-appdock__account:hover, .uis-appdock__account[aria-expanded="true"] { background: var(--uis-surface-3); }
 .uis-apphead { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 24px; }
 
 .uis-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; padding: 28px clamp(16px, 3vw, 32px) 20px; }
@@ -593,10 +617,12 @@
 .uis-listbar__add { margin-inline-start: auto; }
 /* Same outer height as segmented Tabs (h-sm + 4px padding each side + 1px border each side), so both edges line up. */
 .uis-listbar > .uis-tabs--segmented ~ .uis-listbar__add { width: calc(var(--uis-h-sm) + 10px); height: calc(var(--uis-h-sm) + 10px); border-radius: calc(var(--uis-r-control) + 4px); }
-.uis-pagehead__title { font-family: var(--uis-font-display); font-weight: var(--uis-display-weight); letter-spacing: var(--uis-display-tracking); text-transform: var(--uis-display-case); font-stretch: var(--uis-display-stretch); font-size: 28px; line-height: 1.15; margin: 0; }
-.uis-pagehead__desc { font: 400 14.5px/1.5 var(--uis-font-body); color: var(--uis-ink-2); margin: 6px 0 0; }
+/* Title is uis-h1 (30px), description uis-body-s (14px); the label or crumbs above sit 8px over the title. */
+.uis-pagehead__title { font: var(--uis-heading-weight) 30px/1.2 var(--uis-heading-font); letter-spacing: var(--uis-h1-tracking); text-transform: var(--uis-heading-case); font-stretch: var(--uis-heading-stretch); margin: 0; }
+.uis-pagehead__desc { font: 400 14px/1.5 var(--uis-font-body); color: var(--uis-ink-2); margin: 8px 0 0; }
+.uis-pagehead .uis-label { display: block; margin-bottom: 8px; }
 .uis-pagehead__actions { display: flex; gap: 8px; flex-shrink: 0; }
-.uis-crumbs { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font: 500 13px/1 var(--uis-font-body); color: var(--uis-ink-3); }
+.uis-crumbs { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font: 500 13px/1 var(--uis-font-body); color: var(--uis-ink-3); }
 .uis-crumbs a { color: inherit; text-decoration: none; }
 .uis-crumbs .uis-icon { width: 14px; height: 14px; }
 
@@ -605,6 +631,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .uis *, .uis *::before, .uis *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .uis .uis-spinner { animation: none !important; }
 }
 /* Phones: sidebar, inset and rail shells hand navigation to the dock; the dock search folds to an icon */
 .uis-app__phonedock { display: none; }
@@ -619,3 +646,4 @@
 }
 /* config.motion.enabled: false switches CSS micro states off too, same as reduced motion */
 .uis[data-uis-motion="off"] *, .uis[data-uis-motion="off"] *::before, .uis[data-uis-motion="off"] *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+.uis[data-uis-motion="off"] .uis-spinner { animation: none !important; }

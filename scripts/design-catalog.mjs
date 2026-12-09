@@ -14,6 +14,7 @@ var sections = [
 ];
 var user = { name: 'Your Name', meta: 'Owner' };
 var workspace = { name: 'Studio', plan: 'Pro plan' };
+var accountMenu = [{ label: 'Profile', icon: 'user' }, { label: 'Settings', icon: 'settings' }, { separator: true }, { label: 'Sign out', icon: 'logout', tone: 'danger' }];
 function hero(child, height) { return h('div', { style: { position: 'relative', height: height || 360, overflow: 'hidden', background: 'linear-gradient(160deg, var(--neutral-700), var(--neutral-950))' } }, child); }
 function stage(child, height) { return h('div', { style: { position: 'relative', height: height || 360, overflow: 'hidden', background: 'var(--bg)' } }, child); }
 function row() { return h.apply(null, ['div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', padding: 20 } }].concat([].slice.call(arguments))); }
@@ -34,7 +35,7 @@ Every other component reads its CSS variables and brand context. Root computes t
 - Shape: \`roundness\` 0–100 [60], \`pill\` boolean [false]
 - Type: \`fontPreset\` modern|geometric|editorial|grotesk|humanist|classic|retail [modern], \`displayFont\`, \`bodyFont\` (any Google Fonts family), \`buttonCase\` normal|upper
 - Feel: \`density\` compact|comfortable|spacious, \`surface\` solid|glass (floating navs and popovers), \`shadow\` none|soft|medium|deep, \`border\` hairline|none
-- Brand: \`wordmark\`, \`caption\`, \`initials\`, \`logoMark\` monogram|ring|spark|stack|orbit|none|custom, \`logoVariant\` lockup|stacked|mark|wordmark, \`logoPlacement\` left|center|right, \`logoSrc\`, \`markSrc\`, \`markSvg\`, \`wordmarkCase\`, \`markTone\` current|primary
+- Brand: \`wordmark\`, \`caption\`, \`initials\`, \`logoMark\` monogram|ring|spark|stack|orbit|none|custom, \`logoVariant\` lockup|stacked|mark|wordmark, \`logoPlacement\` left|center|right, \`logoSrc\`, \`markSrc\`, \`logoSrcDark\`, \`markSrcDark\` (used when \`mode\` is dark; fall back to the light images), \`markSvg\`, \`wordmarkCase\`, \`markTone\` current|primary
 - Nav defaults: \`frontNav\` dock|island|bar|stacked|minimal, \`backNav\` sidebar|rail|inset|topbar|dock
 - Fields: \`fieldLabel\` float|above [float] (floating labels in every Input, Select and Textarea)
 - Rendering: \`config\` (a whole ui.config object), \`page\` [true] paints bg and ink, \`fill\` stretches to parent height, \`vars\` [true] writes variables (false = inherit them from tokens.css), \`loadFonts\` [true]
@@ -55,7 +56,7 @@ Without props it renders the brand set on Root. The generated marks (monogram, r
 
 **Props:** \`variant\`, \`size\` sm|md|lg|xl, \`wordmark\`, \`caption\` ('' hides it), \`mark\`, \`initials\`, \`tone\`, \`src\` (full logo image, replaces the lockup), \`markSrc\` (mark-only image), \`href\`.
 
-**Custom logos:** upload the client's SVG/PNG and pass it as \`logoSrc\` (full logo) and \`markSrc\` (mark) on Root; rails, docks and favicons use the mark.
+**Custom logos:** upload the client's SVG/PNG and pass it as \`logoSrc\` (full logo) and \`markSrc\` (mark) on Root; rails, docks and favicons use the mark. For a dark-mode version pass \`logoSrcDark\` and \`markSrcDark\`; without them dark mode keeps the light images.
 
 **Clear space:** keep at least the mark's height clear on every side. **Minimum size:** mark 20px, lockup 96px wide. Use \`stacked\` only on splash screens, covers and footers, never inside a nav bar.`,
     preview: `row(h(U.Logo, null), h(U.Logo, { variant: 'stacked' }), h(U.Logo, { variant: 'mark', size: 'lg' }), h(U.Logo, { variant: 'wordmark', size: 'lg' }), h(U.Logo, { mark: 'ring' }), h(U.Logo, { mark: 'spark' }), h(U.Logo, { mark: 'stack' }), h(U.Logo, { mark: 'orbit', tone: 'primary' }))`,
@@ -74,15 +75,17 @@ Sizes: 16 in dense tables and badges, 18 in buttons and nav items, 20–24 stand
     preview: `row.apply(null, Object.keys(U.ICONS).map(function (n) { return h('span', { key: n, title: n, style: { display: 'inline-grid', placeItems: 'center', width: 36, height: 36, color: 'var(--ink)' } }, h(U.Icon, { name: n, size: 22 })); }))`,
   },
   {
-    name: 'Button', group: 'Actions', height: 150,
+    name: 'Button', group: 'Actions', height: 200,
     readme: `The button: \`primary\` for the one main action on a screen, \`secondary\`/\`outline\`/\`ghost\` for the rest.
 
 Height follows density (\`--uis-h-sm|md|lg\`), corners follow \`--uis-r-control\` (full pill when Root \`pill\` is on), letter case follows \`buttonCase\`. Face, weight, size and width come from the font preset (\`--uis-btn-font\`, \`--uis-btn-weight\`, \`--uis-btn-size\`); the press effect is \`--uis-press\`.
 
-**Props:** \`variant\` primary|accent|secondary|outline|ghost|soft|danger|light|glass, \`size\` sm|md|lg, \`icon\`, \`iconRight\`, \`iconOnly\` (+ \`label\`), \`block\`, \`href\` (renders a link), \`disabled\`.
+**Props:** \`variant\` primary|accent|secondary|outline|ghost|soft|danger|light|glass, \`tone\` danger (outline and ghost: text \`--uis-danger-text\`, outline border \`--uis-danger-soft\`), \`size\` sm|md|lg, \`icon\`, \`iconRight\`, \`iconOnly\` (+ \`label\`), \`block\`, \`href\` (renders a link), \`disabled\`, \`loading\` (keeps the label, shows a spinner in place of the icon, sets \`aria-busy\` and disables; the spinner stops under reduced motion).
+
+**Classes:** \`uis-btn uis-btn--outline uis-btn--tone-danger\`; loading adds \`uis-btn--loading\` and a \`uis-spinner\` icon (\`Spinner\` component).
 
 Use \`light\` and \`glass\` only on photography. One \`primary\` per view. Labels are verbs in sentence case ("Book a table", not "Submit").`,
-    preview: `h('div', null, row(h(U.Button, null, 'Primary'), h(U.Button, { variant: 'accent' }, 'Accent'), h(U.Button, { variant: 'secondary' }, 'Secondary'), h(U.Button, { variant: 'outline' }, 'Outline'), h(U.Button, { variant: 'ghost' }, 'Ghost'), h(U.Button, { variant: 'soft' }, 'Soft'), h(U.Button, { variant: 'danger' }, 'Delete')), row(h(U.Button, { size: 'sm', icon: 'plus' }, 'Small'), h(U.Button, { iconRight: 'arrow-right' }, 'Medium'), h(U.Button, { size: 'lg' }, 'Large'), h(U.Button, { iconOnly: true, icon: 'plus', label: 'Add' }), h(U.Button, { disabled: true }, 'Disabled')))`,
+    preview: `h('div', null, row(h(U.Button, null, 'Primary'), h(U.Button, { variant: 'accent' }, 'Accent'), h(U.Button, { variant: 'secondary' }, 'Secondary'), h(U.Button, { variant: 'outline' }, 'Outline'), h(U.Button, { variant: 'ghost' }, 'Ghost'), h(U.Button, { variant: 'soft' }, 'Soft'), h(U.Button, { variant: 'danger' }, 'Delete')), row(h(U.Button, { size: 'sm', icon: 'plus' }, 'Small'), h(U.Button, { iconRight: 'arrow-right' }, 'Medium'), h(U.Button, { size: 'lg' }, 'Large'), h(U.Button, { iconOnly: true, icon: 'plus', label: 'Add' }), h(U.Button, { disabled: true }, 'Disabled')), row(h(U.Button, { variant: 'outline', tone: 'danger', icon: 'trash' }, 'Delete account'), h(U.Button, { variant: 'ghost', tone: 'danger' }, 'Remove'), h(U.Button, { loading: true }, 'Saving'), h(U.Button, { variant: 'outline', loading: true }, 'Sending')))`,
   },
   {
     name: 'IconButton', group: 'Actions', height: 90,
@@ -224,11 +227,13 @@ Effects: \`fade-up\` (default), \`fade\`, \`scale-in\`, \`slide-left\`, \`slide-
     preview: `row(h(U.Tooltip, null, 'Notifications'), h(U.Tooltip, null, 'Invite teammates'))`,
   },
   {
-    name: 'Popover', group: 'Overlays', height: 260,
+    name: 'Popover', group: 'Overlays', height: 290,
     readme: `A floating panel on the float surface (solid or glass). Corners follow \`--uis-r-panel\`. Holds a Menu, Chips, or short content.
 
-**Props:** \`title\`, children. \`Menu\` takes \`items\` [{label, icon, kbd, href}]; \`Chips\` takes \`items\` [{label, href}].`,
-    preview: `row(h(U.Popover, { title: 'Account' }, h(U.Menu, { items: [{ label: 'Profile', icon: 'user' }, { label: 'Billing', icon: 'card' }, { label: 'Sign out', icon: 'logout', kbd: '⇧Q' }] })), h(U.Popover, { title: 'Explore' }, h(U.Chips, { items: [{ label: 'Menu' }, { label: 'Catering' }, { label: 'About' }, { label: 'Contact' }] })))`,
+**Props:** \`title\`, \`open\`, \`onClose\`, children. With \`onClose\`, Escape closes it and gives focus back to the trigger, and a click or Tab out of it closes it (Tab is never trapped). \`Chips\` takes \`items\` [{label, href}].
+
+**Menu:** \`items\` [{label, icon, kbd, href, onClick, tone: 'danger', disabled}] and \`{ separator: true }\` for a divider; \`label\`, \`autoFocus\`, \`onClose\`. Keyboard: one item in the Tab order, Arrow Up/Down move (wrapping), Home/End jump, Escape calls \`onClose\`. Classes: \`uis-menu__item--danger\` (text \`--uis-danger-text\`, 4.5:1 in both modes), \`uis-menu__sep\`.`,
+    preview: `row(h(U.Popover, { title: 'Account' }, h(U.Menu, { items: [{ label: 'Profile', icon: 'user' }, { label: 'Billing', icon: 'card' }, { separator: true }, { label: 'Sign out', icon: 'logout', kbd: '⇧Q', tone: 'danger' }] })), h(U.Popover, { title: 'Explore' }, h(U.Chips, { items: [{ label: 'Menu' }, { label: 'Catering' }, { label: 'About' }, { label: 'Contact' }] })))`,
   },
   {
     name: 'Drawer', group: 'Overlays', height: 380,
@@ -239,7 +244,9 @@ Effects: \`fade-up\` (default), \`fade\`, \`scale-in\`, \`slide-left\`, \`slide-
   },
   {
     name: 'Dialog', group: 'Overlays', height: 340,
-    readme: `A centered modal for confirmations. **Props:** \`title\`, \`description\`, \`open\`, \`actions\`, \`onClose\`, \`phone\` dialog|sheet, children. \`phone="sheet"\` turns it into a bottom sheet under 768px (used by List toolbar). Put the destructive or primary action last.`,
+    readme: `A centered modal for confirmations. **Props:** \`title\`, \`description\`, \`open\`, \`actions\`, \`onClose\`, \`phone\` dialog|sheet, children. \`phone="sheet"\` turns it into a bottom sheet under 768px (used by List toolbar). Put the destructive or primary action last.
+
+**Keyboard:** focus moves to the dialog when it opens, Tab and Shift+Tab stay inside, Escape calls \`onClose\`, and focus goes back to the button that opened it. Drawer works the same way.`,
     preview: `stage(h(U.Dialog, { title: 'Delete project?', description: 'This removes the project and its files for everyone.', actions: h(React.Fragment, null, h(U.Button, { variant: 'ghost' }, 'Cancel'), h(U.Button, { variant: 'danger' }, 'Delete')) }), 340)`,
   },
   {
@@ -301,7 +308,7 @@ Best for studios, luxury, architecture, hospitality and one-page sites.
 
 \`variant\`: \`sidebar\` (full sidebar, default for dashboards), \`rail\` (icon rail, for tools that need width), \`inset\` (sidebar on a tinted frame, content in a floating panel), \`topbar\` (horizontal tabs, for apps with 3–6 sections), \`dock\` (floating command dock, for canvas-style editors).
 
-**Props:** \`variant\`, \`sections\` [{label, items: [{label, icon, href, active, badge}]}], \`user\` {name, meta}, \`workspace\` {name, plan}, \`search\`, \`actions\`, \`footerItems\`, \`tip\`, \`header\`, \`logoPlacement\`, children. Give it a sized parent.
+**Props:** \`variant\`, \`sections\` [{label, items: [{label, icon, href, active, badge}]}], \`user\` {name, meta}, \`workspace\` {name, plan}, \`search\`, \`actions\`, \`footerItems\`, \`tip\`, \`header\`, \`logoPlacement\`, \`logoHref\` ['/'], \`accountMenu\`, \`onAccount\` (sidebar foot and phone dock avatar), children. Give it a sized parent.
 
 **Gutter:** the main area owns the side padding: \`--uis-gutter\` = 16px on phone, 24px on tablet (768–1023), 32px on desktop (\`sizes.gutterPhone\`, \`gutterTablet\`, \`gutterDesktop\`). PageHeader, Tabs and every body block share it; never add page margins in a product. Wrap the page in **Page** for the content width.`,
     preview: `h('div', { style: { height: 460 } }, h(U.AppShell, { variant: 'inset', sections: sections, user: user }, page()))`,
@@ -312,8 +319,8 @@ Best for studios, luxury, architecture, hospitality and one-page sites.
 
 The panel is \`--uis-nav-bg\`; the current page is \`--uis-nav-active-bg\` with \`--uis-nav-active-ink\` and a 2px start bar in \`--uis-nav-active-bar\` (transparent by default; off-white panel, white item, ink bar in atelier).
 
-**Props:** \`sections\`, \`workspace\`, \`search\` (true or placeholder), \`user\`, \`logoPlacement\` left|center|right, \`logoVariant\`, \`footer\`.`,
-    preview: `h('div', { style: { display: 'grid', gridTemplateColumns: '264px 1fr', height: 520 } }, h(U.AppSidebar, { sections: sections, workspace: workspace, user: user }), h('div', { style: { background: 'var(--bg)' } }))`,
+**Props:** \`sections\`, \`workspace\`, \`search\` (true or placeholder), \`user\`, \`logoPlacement\` left|center|right, \`logoVariant\`, \`logoHref\` ['/'], \`footer\`, \`accountMenu\` (Menu items; the account block becomes a real button with \`aria-haspopup="menu"\` and \`aria-expanded\`, and the menu opens above it), \`onAccount\`, \`accountMenuOpen\` (start open, for boards).`,
+    preview: `h('div', { style: { display: 'grid', gridTemplateColumns: '264px 1fr', height: 520 } }, h(U.AppSidebar, { sections: sections, workspace: workspace, user: user, accountMenu: accountMenu, accountMenuOpen: true }), h('div', { style: { background: 'var(--bg)' } }))`,
   },
   {
     name: 'AppRail', group: 'Navigation: Backend', height: 460,
@@ -330,15 +337,15 @@ The panel is \`--uis-nav-bg\`; the current page is \`--uis-nav-active-bg\` with 
     preview: `stage(h(U.AppTopbar, { sections: sections, user: user, actions: [{ icon: 'bell', label: 'Notifications', dot: true }] }), 130)`,
   },
   {
-    name: 'AppDock', group: 'Navigation: Backend', height: 140,
+    name: 'AppDock', group: 'Navigation: Backend', height: 320,
     readme: `A floating command dock for canvas-style apps: mark, icon links with tooltips above, search, avatar.
 
-**Props:** \`items\` (or \`sections\`), \`user\`, \`search\`, \`tip\`.`,
-    preview: `stage(h(U.AppDock, { sections: sections, user: user }), 140)`,
+**Props:** \`items\` (or \`sections\`), \`user\`, \`search\`, \`tip\`, \`logoHref\` ['/'], \`accountMenu\`, \`onAccount\`, \`accountMenuOpen\`. With an account menu the avatar becomes a button and the menu opens above it, aligned to the end. AppShell passes the same account props to the phone dock under 768px.`,
+    preview: `stage(h(U.AppDock, { sections: sections, user: user, accountMenu: accountMenu, accountMenuOpen: true }), 320)`,
   },
   {
     name: 'PageHeader', group: 'Navigation: Backend', height: 150,
-    readme: `The top of a backend page: breadcrumbs, title in the display face, description and actions.
+    readme: `The top of a backend page: breadcrumbs, title (\`uis-h1\`, 30px), description (\`uis-body-s\`, 14px, 8px below the title) and actions. Crumbs or a \`uis-label\` above the title sit 8px over it.
 
 **Props:** \`title\`, \`description\`, \`crumbs\` (strings), \`actions\`; children also render in the actions slot. Inside AppShell it drops its own side padding and uses the shell gutter.`,
     preview: `h(U.PageHeader, { title: 'Invoices', description: 'Track what is paid, pending and overdue.', crumbs: ['Workspace', 'Billing'], actions: h(React.Fragment, null, h(U.Button, { variant: 'outline', icon: 'download' }, 'Export'), h(U.Button, { icon: 'plus' }, 'New invoice')) })`,

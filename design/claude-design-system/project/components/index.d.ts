@@ -472,6 +472,11 @@ declare const SOURCE: {
     }][] | readonly (readonly [string, {
         readonly [key: string]: string | number;
     }])[];
+    readonly loading: [string, {
+        [key: string]: string | number;
+    }][] | readonly (readonly [string, {
+        readonly [key: string]: string | number;
+    }])[];
 };
 export type IconName = keyof typeof SOURCE;
 export declare const ICONS: Record<IconName, IconNode[]>;
@@ -598,6 +603,10 @@ export interface RootProps {
     logoPlacement?: Placement;
     logoSrc?: string;
     markSrc?: string;
+    /** Logo image used in dark mode; falls back to logoSrc. */
+    logoSrcDark?: string;
+    /** Mark image used in dark mode; falls back to markSrc. */
+    markSrcDark?: string;
     markSvg?: string;
     wordmarkCase?: 'normal' | 'upper';
     wordmarkFont?: 'display' | 'body';
@@ -693,6 +702,14 @@ interface BaseBackProps {
     user?: AppUser | null;
     logoPlacement?: Placement;
     logoVariant?: LogoVariant;
+    /** Where the logo links. Default '/'. */
+    logoHref?: string;
+    /** Items for the account menu that opens from the account button (sidebar foot, dock avatar). Use { separator: true } and tone: 'danger' for sign out. */
+    accountMenu?: MenuItem[];
+    /** Called when the account button is pressed (in addition to opening accountMenu, if any). */
+    onAccount?: () => void;
+    /** Start with the account menu open (static mockups and canvas boards). */
+    accountMenuOpen?: boolean;
     className?: string;
     style?: React.CSSProperties;
 }
@@ -701,25 +718,25 @@ export interface AppSidebarProps extends BaseBackProps {
     search?: boolean | string;
     footer?: React.ReactNode;
 }
-export declare function AppSidebar({ sections, user, workspace, search, logoPlacement, logoVariant, footer, className, style }: AppSidebarProps): React.JSX.Element;
+export declare function AppSidebar({ sections, user, workspace, search, logoPlacement, logoVariant, logoHref, accountMenu, onAccount, accountMenuOpen, footer, className, style }: AppSidebarProps): React.JSX.Element;
 export interface AppRailProps extends BaseBackProps {
     footerItems?: NavLink[];
     /** Label of an item whose tooltip is pinned open (for static mockups). */
     tip?: string;
 }
-export declare function AppRail({ sections, user, footerItems, tip, className, style }: AppRailProps): React.JSX.Element;
+export declare function AppRail({ sections, user, footerItems, tip, logoHref, className, style }: AppRailProps): React.JSX.Element;
 export interface AppTopbarProps extends BaseBackProps {
     links?: NavLink[];
     actions?: NavAction[];
     search?: boolean | string;
 }
-export declare function AppTopbar({ links, sections, actions, user, search, logoPlacement, logoVariant, className, style }: AppTopbarProps): React.JSX.Element;
+export declare function AppTopbar({ links, sections, actions, user, search, logoPlacement, logoVariant, logoHref, className, style }: AppTopbarProps): React.JSX.Element;
 export interface AppDockProps extends BaseBackProps {
     items?: NavLink[];
     search?: boolean | string;
     tip?: string;
 }
-export declare function AppDock({ items, sections, user, search, tip, className, style }: AppDockProps): React.JSX.Element;
+export declare function AppDock({ items, sections, user, search, tip, logoHref, accountMenu, onAccount, accountMenuOpen, className, style }: AppDockProps): React.JSX.Element;
 export interface AppShellProps extends BaseBackProps {
     variant?: BackNav;
     workspace?: Workspace | null;
@@ -860,6 +877,25 @@ export declare function A({ link, className, children, title }: {
 }): React.JSX.Element;
 export declare const arr: <T>(v: T[] | undefined | null) => T[];
 
+// overlay.d.ts
+export declare const focusables: (root: HTMLElement | null) => HTMLElement[];
+/** Remembers what had focus when `active` turned on and gives focus back when it turns off or unmounts. */
+export declare function useRestoreFocus(active: boolean): void;
+export interface TrapOptions {
+    /** Keep Tab inside (Dialog, Drawer). Popover and Menu leave it off: Tab moves on. */
+    trap?: boolean;
+    /** Called on Escape. */
+    onEscape?: () => void;
+    /** Move focus into the panel when it opens: 'first' focusable, or the panel itself. */
+    initial?: 'first' | 'panel' | 'none';
+}
+/** Escape closes, focus moves in on open and back to the trigger on close, Tab optionally stays inside. */
+export declare function useOverlayFocus<T extends HTMLElement>(ref: React.RefObject<T | null>, active: boolean, { trap, onEscape, initial }?: TrapOptions): void;
+/** Arrow Up/Down, Home and End move between menu items; focus wraps. */
+export declare function menuKeys(e: React.KeyboardEvent<HTMLElement>): void;
+/** Closes when a pointer goes down outside every given element. */
+export declare function useOutside(refs: Array<React.RefObject<HTMLElement | null>>, active: boolean, onOutside: () => void): void;
+
 // primitives.d.ts
 type Anchorish = {
     href?: string;
@@ -868,19 +904,29 @@ type Anchorish = {
 };
 export interface ButtonProps extends Anchorish {
     variant?: 'primary' | 'accent' | 'secondary' | 'outline' | 'ghost' | 'soft' | 'danger' | 'light' | 'glass';
+    /** Colour tone for the quiet variants (outline, ghost): 'danger' for destructive actions that should not shout. */
+    tone?: 'danger';
     size?: 'sm' | 'md' | 'lg';
     icon?: IconName | string;
     iconRight?: IconName | string;
     iconOnly?: boolean;
     block?: boolean;
     disabled?: boolean;
+    /** Pending: keeps the label, shows a spinner, sets aria-busy and disables the button. */
+    loading?: boolean;
     type?: 'button' | 'submit' | 'reset';
     label?: string;
     className?: string;
     style?: React.CSSProperties;
     children?: React.ReactNode;
 }
-export declare function Button({ variant, size, icon, iconRight, iconOnly, block, disabled, type, label, href, onClick, target, className, style, children }: ButtonProps): React.JSX.Element;
+export declare function Spinner({ size, label, className, style }: {
+    size?: number;
+    label?: string;
+    className?: string;
+    style?: React.CSSProperties;
+}): React.JSX.Element;
+export declare function Button({ variant, tone, size, icon, iconRight, iconOnly, block, disabled, loading, type, label, href, onClick, target, className, style, children }: ButtonProps): React.JSX.Element;
 export interface IconButtonProps extends Anchorish {
     icon: IconName | string;
     label: string;
@@ -1066,24 +1112,41 @@ export interface TableProps {
     style?: React.CSSProperties;
 }
 export declare function Table({ columns, rows, className, style }: TableProps): React.JSX.Element;
-export declare function Popover({ title, className, style, children }: {
+export interface PopoverProps {
     title?: string;
+    /** Hide with false. Default true. */
+    open?: boolean;
+    /** Called on Escape and when focus or a click leaves the popover. Focus goes back to the trigger on Escape. Tab is never trapped: it moves on and the popover closes. */
+    onClose?: () => void;
     className?: string;
     style?: React.CSSProperties;
     children?: React.ReactNode;
-}): React.JSX.Element;
+}
+export declare function Popover({ title, open, onClose, className, style, children }: PopoverProps): React.JSX.Element | null;
 export interface MenuItem {
-    label: string;
+    label?: string;
     icon?: IconName | string;
     href?: string;
     kbd?: string;
     onClick?: () => void;
+    /** 'danger' for destructive items (sign out, delete). Text uses --uis-danger-text. */
+    tone?: 'danger';
+    disabled?: boolean;
+    /** A divider line instead of an item: { separator: true }. */
+    separator?: boolean;
 }
-export declare function Menu({ items, className, style }: {
+export interface MenuProps {
     items: MenuItem[];
+    /** Accessible name of the menu. */
+    label?: string;
+    /** Move focus to the first item on mount (menus opened from a button). Default false. */
+    autoFocus?: boolean;
+    /** Called on Escape, and after an item is chosen. */
+    onClose?: () => void;
     className?: string;
     style?: React.CSSProperties;
-}): React.JSX.Element;
+}
+export declare function Menu({ items, label, autoFocus, onClose, className, style }: MenuProps): React.JSX.Element;
 export declare function Chips({ items, className, style }: {
     items: Array<{
         label: string;
