@@ -56,6 +56,10 @@ export interface BrandConfig {
   logoSrc?: string;
   /** Mark-only image (SVG/PNG URL) used for 'mark' variant, rails and favicons. */
   markSrc?: string;
+  /** Logo image for dark mode. Falls back to logoSrc. */
+  logoSrcDark?: string;
+  /** Mark image for dark mode. Falls back to markSrc. */
+  markSrcDark?: string;
   /** Inline SVG markup for a custom mark. Use currentColor so it recolors. */
   markSvg?: string;
   /** Which arrangement to show by default. */

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Overlays" height=260 -->
+<!-- @dsCard group="Overlays" height=290 -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Popover: preview</title>
@@ -19,12 +19,13 @@ var sections = [
 ];
 var user = { name: 'Your Name', meta: 'Owner' };
 var workspace = { name: 'Studio', plan: 'Pro plan' };
+var accountMenu = [{ label: 'Profile', icon: 'user' }, { label: 'Settings', icon: 'settings' }, { separator: true }, { label: 'Sign out', icon: 'logout', tone: 'danger' }];
 function hero(child, height) { return h('div', { style: { position: 'relative', height: height || 360, overflow: 'hidden', background: 'linear-gradient(160deg, var(--neutral-700), var(--neutral-950))' } }, child); }
 function stage(child, height) { return h('div', { style: { position: 'relative', height: height || 360, overflow: 'hidden', background: 'var(--bg)' } }, child); }
 function row() { return h.apply(null, ['div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', padding: 20 } }].concat([].slice.call(arguments))); }
 function page() { return h(U.Page, { width: 'full' }, h(U.PageHeader, { title: 'Overview', description: 'Everything at a glance.', crumbs: ['Workspace', 'Overview'], actions: h(U.Button, { icon: 'plus' }, 'New project'), style: { padding: '24px 0 4px' } }), h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 } }, h(U.Card, null, h(U.Stat, { label: 'Revenue', value: '[AMOUNT]', delta: '+12%' })), h(U.Card, null, h(U.Stat, { label: 'Projects', value: '24' })), h(U.Card, null, h(U.Stat, { label: 'Clients', value: '18' })))); }
 
-ReactDOM.createRoot(document.getElementById('root')).render(h(U.Root, { vars: false, page: false }, row(h(U.Popover, { title: 'Account' }, h(U.Menu, { items: [{ label: 'Profile', icon: 'user' }, { label: 'Billing', icon: 'card' }, { label: 'Sign out', icon: 'logout', kbd: '⇧Q' }] })), h(U.Popover, { title: 'Explore' }, h(U.Chips, { items: [{ label: 'Menu' }, { label: 'Catering' }, { label: 'About' }, { label: 'Contact' }] })))));
+ReactDOM.createRoot(document.getElementById('root')).render(h(U.Root, { vars: false, page: false }, row(h(U.Popover, { title: 'Account' }, h(U.Menu, { items: [{ label: 'Profile', icon: 'user' }, { label: 'Billing', icon: 'card' }, { separator: true }, { label: 'Sign out', icon: 'logout', kbd: '⇧Q', tone: 'danger' }] })), h(U.Popover, { title: 'Explore' }, h(U.Chips, { items: [{ label: 'Menu' }, { label: 'Catering' }, { label: 'About' }, { label: 'Contact' }] })))));
 </script>
 </body>
 </html>

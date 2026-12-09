@@ -10,7 +10,7 @@ import {
   Delete02Icon, ViewIcon, ViewOffSlashIcon, Link01Icon, FlashIcon, Tag01Icon, DeliveryTruck01Icon, Image01Icon, PlayIcon, SidebarLeft01Icon,
   Dollar01Icon, Briefcase01Icon, Building03Icon, Invoice01Icon, Wallet01Icon, MapsIcon, Car01Icon, Shield01Icon,
   Share08Icon, RefreshIcon, RulerIcon, Bookmark01Icon, Camera01Icon, Store01Icon, LeftToRightListBulletIcon, Route01Icon,
-  CheckmarkCircle02Icon, AlertCircleIcon, InformationCircleIcon, Alert02Icon, CancelCircleIcon, StethoscopeIcon,
+  CheckmarkCircle02Icon, AlertCircleIcon, Loading03Icon, InformationCircleIcon, Alert02Icon, CancelCircleIcon, StethoscopeIcon,
 } from '@hugeicons/core-free-icons';
 import { cx } from './context';
 
@@ -42,7 +42,7 @@ const SOURCE = {
   shield: Shield01Icon, share: Share08Icon, refresh: RefreshIcon, ruler: RulerIcon, bookmark: Bookmark01Icon,
   camera: Camera01Icon, store: Store01Icon, list: LeftToRightListBulletIcon, route: Route01Icon,
   'check-circle': CheckmarkCircle02Icon, 'alert-circle': AlertCircleIcon, info: InformationCircleIcon,
-  warning: Alert02Icon, 'x-circle': CancelCircleIcon, health: StethoscopeIcon,
+  warning: Alert02Icon, 'x-circle': CancelCircleIcon, health: StethoscopeIcon, loading: Loading03Icon,
 } as const;
 
 // Stroke attributes move to the <svg> so `strokeWidth` and `currentColor` apply to every node.

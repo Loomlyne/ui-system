@@ -28,7 +28,8 @@ export function LogoMark(props: LogoMarkProps) {
   const { brand, tokens } = useUIS();
   const mark = pick(props.mark, brand.mark);
   const tone = pick(props.tone, brand.markTone);
-  const src = props.src ?? brand.markSrc;
+  const dark = tokens.config.color.mode === 'dark';
+  const src = props.src ?? (dark ? brand.markSrcDark || brand.markSrc : brand.markSrc);
   const svg = props.svg ?? brand.markSvg;
   const id = useUid();
   const initials = (pick(props.initials, brand.initials ?? '') || brand.wordmark.trim().charAt(0) || 'B').slice(0, 2).toUpperCase();
@@ -124,11 +125,12 @@ export interface LogoProps {
 
 /** The brand logo in four arrangements: lockup, stacked, mark, wordmark. */
 export function Logo(props: LogoProps) {
-  const { brand } = useUIS();
+  const { brand, tokens } = useUIS();
+  const dark = tokens.config.color.mode === 'dark';
   const variant = pick(props.variant, brand.variant);
   const wordmark = pick(props.wordmark, brand.wordmark);
   const caption = props.caption !== undefined ? props.caption : brand.caption;
-  const src = props.src ?? brand.logoSrc;
+  const src = props.src ?? (dark ? brand.logoSrcDark || brand.logoSrc : brand.logoSrc);
   const size = props.size ?? 'md';
   const Tag = (props.href ? 'a' : 'span') as 'a';
   const cls = cx('uis-logo', `uis-logo--${size}`, variant === 'stacked' && 'uis-logo--stacked', props.className);

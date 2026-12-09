@@ -6,4 +6,4 @@ Styles (all CC0, no attribution): `notionists-neutral` (default), `lorelei-neutr
 
 Shape follows roundness: softened square at low roundness, circle from 70 or in pill mode.
 
-**Props:** `name` (seed and label), `src`, `initials`, `avatarStyle`, `size` sm|md|lg|xl. `AvatarGroup` overlaps several. `UIS.avatarSvg(seed, style)` returns the SVG markup.
+**Props:** `name` (seed and label), `src`, `initials`, `avatarStyle`, `size` sm|md|lg|xl, `decorative` (hides it from screen readers when the name is written beside it). `AvatarGroup` overlaps several. `UIS.avatarSvg(seed, style)` returns the SVG markup.

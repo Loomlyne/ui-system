@@ -3,7 +3,8 @@ import type { BackNav, LogoVariant, Placement } from '@loomlyne/ui-system-core';
 import { cx, pick, usePlacement, useUIS } from '../context';
 import { Icon } from '../Icon';
 import { Logo } from '../Logo';
-import { IconButton, Input } from '../primitives';
+import { IconButton, Input, Menu, type MenuItem } from '../primitives';
+import { useOutside } from '../overlay';
 import { Avatar } from '../Avatar';
 import { A, arr, type AppUser, type NavAction, type NavLink, type NavSection, type Workspace } from './shared';
 
@@ -12,8 +13,44 @@ interface BaseBackProps {
   user?: AppUser | null;
   logoPlacement?: Placement;
   logoVariant?: LogoVariant;
+  /** Where the logo links. Default '/'. */
+  logoHref?: string;
+  /** Items for the account menu that opens from the account button (sidebar foot, dock avatar). Use { separator: true } and tone: 'danger' for sign out. */
+  accountMenu?: MenuItem[];
+  /** Called when the account button is pressed (in addition to opening accountMenu, if any). */
+  onAccount?: () => void;
+  /** Start with the account menu open (static mockups and canvas boards). */
+  accountMenuOpen?: boolean;
   className?: string;
   style?: React.CSSProperties;
+}
+
+/* The account button and the menu anchored to it. A real <button> with aria-haspopup and aria-expanded when it has a menu. */
+function AccountAnchor({ items, onAccount, defaultOpen = false, align = 'stretch', className, label, children }: { items?: MenuItem[]; onAccount?: () => void; defaultOpen?: boolean; align?: 'stretch' | 'end'; className: string; label: string; children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(defaultOpen);
+  /* Focus moves into the menu only when a person opened it, never for a menu pinned open on a board. */
+  const [byUser, setByUser] = React.useState(false);
+  const btn = React.useRef<HTMLButtonElement>(null);
+  const pop = React.useRef<HTMLDivElement>(null);
+  const id = React.useId();
+  const has = !!(items && items.length);
+  useOutside([btn, pop], open, () => setOpen(false));
+  const close = () => { setOpen(false); btn.current?.focus({ preventScroll: true }); };
+  return (
+    <div className={cx('uis-anchor', align === 'end' && 'uis-anchor--end')}>
+      <button
+        ref={btn} type="button" className={className} aria-label={align === 'end' ? label : undefined}
+        aria-haspopup={has ? 'menu' : undefined} aria-expanded={has ? open : undefined} aria-controls={has && open ? id : undefined}
+        onClick={() => { onAccount?.(); if (has) { setByUser(true); setOpen((o) => !o); } }}
+        onKeyDown={(e) => { if (has && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); setByUser(true); setOpen(true); } }}
+      >{children}</button>
+      {has && open ? (
+        <div ref={pop} id={id} className="uis-float uis-anchor__menu">
+          <Menu items={items!} label={label} autoFocus={byUser} onClose={close} />
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 const initialsOf = (name: string) => (name.replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || '·').toUpperCase();
@@ -24,14 +61,14 @@ export interface AppSidebarProps extends BaseBackProps {
   search?: boolean | string;
   footer?: React.ReactNode;
 }
-export function AppSidebar({ sections, user, workspace, search = true, logoPlacement, logoVariant, footer, className, style }: AppSidebarProps) {
+export function AppSidebar({ sections, user, workspace, search = true, logoPlacement, logoVariant, logoHref = '/', accountMenu, onAccount, accountMenuOpen, footer, className, style }: AppSidebarProps) {
   const { brand } = useUIS();
   const placement = usePlacement(logoPlacement);
   const variant = pick(logoVariant, brand.variant === 'stacked' ? 'lockup' : brand.variant);
   return (
     <aside className={cx('uis-sidebar', className)} style={style} aria-label="Sidebar">
       <div className="uis-sidebar__head" data-placement={placement}>
-        <Logo variant={variant} size="sm" href="#" />
+        <Logo variant={variant} size="sm" href={logoHref} />
         {placement !== 'center' ? <IconButton icon="sidebar" label="Collapse sidebar" /> : null}
       </div>
       {workspace && !user ? (
@@ -58,14 +95,14 @@ export function AppSidebar({ sections, user, workspace, search = true, logoPlace
       ))}
       {footer}
       {user ? (
-        <button type="button" className="uis-sidebar__foot uis-account" aria-label="Account and workspace">
-          <Avatar size="sm" name={user.name} initials={user.initials} src={user.src} />
+        <AccountAnchor items={accountMenu} onAccount={onAccount} defaultOpen={accountMenuOpen} className="uis-sidebar__foot uis-account" label="Account and workspace">
+          <Avatar size="sm" decorative name={user.name} initials={user.initials} src={user.src} />
           <span className="uis-user">
             <span className="uis-user__name">{user.name}</span>
             <span className="uis-user__meta">{workspace ? [workspace.name, workspace.plan].filter(Boolean).join(' · ') : user.meta}</span>
           </span>
           <Icon name="chevrons-updown" size={16} style={{ color: 'var(--uis-ink-3)' }} />
-        </button>
+        </AccountAnchor>
       ) : null}
     </aside>
   );
@@ -84,10 +121,10 @@ const RailItem = ({ it, tip }: { it: NavLink; tip?: string }) => (
     <span className="uis-tooltip" data-show={tip === it.label || undefined}>{it.label}</span>
   </A>
 );
-export function AppRail({ sections, user, footerItems, tip, className, style }: AppRailProps) {
+export function AppRail({ sections, user, footerItems, tip, logoHref = '/', className, style }: AppRailProps) {
   return (
     <aside className={cx('uis-rail', className)} style={style} aria-label="Sidebar">
-      <div className="uis-rail__head"><Logo variant="mark" size="sm" href="#" /></div>
+      <div className="uis-rail__head"><Logo variant="mark" size="sm" href={logoHref} /></div>
       {arr(sections).map((s, i) => (
         <React.Fragment key={i}>
           {i > 0 ? <hr className="uis-divider" style={{ width: 28, margin: '6px 0' }} /> : null}
@@ -108,12 +145,12 @@ export interface AppTopbarProps extends BaseBackProps {
   actions?: NavAction[];
   search?: boolean | string;
 }
-export function AppTopbar({ links, sections, actions, user, search = true, logoPlacement, logoVariant, className, style }: AppTopbarProps) {
+export function AppTopbar({ links, sections, actions, user, search = true, logoPlacement, logoVariant, logoHref = '/', className, style }: AppTopbarProps) {
   const { brand } = useUIS();
   const placement = usePlacement(logoPlacement);
   const L = links ?? arr(sections).flatMap((s) => arr(s.items)).slice(0, 6);
   const variant = pick(logoVariant, brand.variant === 'stacked' ? 'lockup' : brand.variant);
-  const logo = <Logo variant={variant} size="sm" href="#" />;
+  const logo = <Logo variant={variant} size="sm" href={logoHref} />;
   const nav = <nav className="uis-topbar__nav" aria-label="Main">{L.map((l, i) => <A key={i} link={l} className="uis-navlink">{l.label}</A>)}</nav>;
   const end = (
     <div className="uis-topbar__end">
@@ -135,12 +172,12 @@ export interface AppDockProps extends BaseBackProps {
   search?: boolean | string;
   tip?: string;
 }
-export function AppDock({ items, sections, user, search = true, tip, className, style }: AppDockProps) {
+export function AppDock({ items, sections, user, search = true, tip, logoHref = '/', accountMenu, onAccount, accountMenuOpen, className, style }: AppDockProps) {
   const I = items ?? arr(sections).flatMap((s) => arr(s.items)).slice(0, 7);
   return (
     <div className={cx('uis-appdocklayer', className)} style={style}>
       <nav className="uis-float uis-appdock" aria-label="Main">
-        <Logo variant="mark" size="sm" href="#" style={{ padding: '0 8px' }} />
+        <Logo variant="mark" size="sm" href={logoHref} style={{ padding: '0 8px' }} />
         <span className="uis-navsep" />
         {I.map((it, i) => <RailItem key={i} it={it} tip={tip} />)}
         {search ? (
@@ -149,7 +186,13 @@ export function AppDock({ items, sections, user, search = true, tip, className, 
             <button type="button" className="uis-appdock__search"><Icon name="search" /><span className="uis-appdock__label">{typeof search === 'string' ? search : 'Search'}</span><span className="uis-kbd">⌘K</span></button>
           </>
         ) : null}
-        {user ? <Avatar size="sm" name={user.name} initials={user.initials} src={user.src} style={{ margin: '0 4px' }} /> : null}
+        {user ? (
+          accountMenu?.length || onAccount ? (
+            <AccountAnchor items={accountMenu} onAccount={onAccount} defaultOpen={accountMenuOpen} align="end" className="uis-appdock__account" label="Account">
+              <Avatar size="sm" name={user.name} initials={user.initials} src={user.src} />
+            </AccountAnchor>
+          ) : <Avatar size="sm" name={user.name} initials={user.initials} src={user.src} style={{ margin: '0 4px' }} />
+        ) : null}
       </nav>
     </div>
   );
@@ -173,21 +216,21 @@ export function AppShell({ variant, children, header, ...p }: AppShellProps) {
   const main = <main className="uis-app__main">{children}</main>;
   const cls = cx('uis-app', `uis-app--${v}`, p.className);
   /* Phones: sidebar and rail shells swap to the dock below 768px (CSS shows one or the other). */
-  const phoneDock = <AppDock sections={p.sections} user={p.user} search={p.search} tip={p.tip} className="uis-app__phonedock" />;
+  const phoneDock = <AppDock sections={p.sections} user={p.user} search={p.search} tip={p.tip} logoHref={p.logoHref} accountMenu={p.accountMenu} onAccount={p.onAccount} accountMenuOpen={p.accountMenuOpen} className="uis-app__phonedock" />;
   if (v === 'rail') return <div className={cls} style={p.style}><AppRail {...p} className={undefined} style={undefined} />{main}{phoneDock}</div>;
   if (v === 'topbar') return <div className={cls} style={p.style}><AppTopbar {...p} className={undefined} style={undefined} />{main}</div>;
   if (v === 'dock') {
     return (
       <div className={cls} style={p.style}>
         <header className="uis-apphead">
-          <Logo variant="lockup" size="sm" href="#" />
+          <Logo variant="lockup" size="sm" href={p.logoHref ?? '/'} />
           {header}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {arr(p.actions).map((a, i) => <IconButton key={i} icon={a.icon} label={a.label} dot={a.dot} count={a.count} />)}
           </div>
         </header>
         {main}
-        <AppDock sections={p.sections} user={p.user} search={p.search} tip={p.tip} />
+        <AppDock sections={p.sections} user={p.user} search={p.search} tip={p.tip} logoHref={p.logoHref} accountMenu={p.accountMenu} onAccount={p.onAccount} accountMenuOpen={p.accountMenuOpen} />
       </div>
     );
   }
@@ -215,8 +258,8 @@ export function PageHeader({ title, description, crumbs, actions, children, clas
             {crumbs.map((c, i) => <React.Fragment key={i}>{i > 0 ? <Icon name="chevron-right" directional /> : null}<a href="#">{c}</a></React.Fragment>)}
           </div>
         ) : null}
-        <h1 className="uis-pagehead__title">{title}</h1>
-        {description ? <p className="uis-pagehead__desc">{description}</p> : null}
+        <h1 className="uis-pagehead__title uis-h1">{title}</h1>
+        {description ? <p className="uis-pagehead__desc uis-body-s">{description}</p> : null}
       </div>
       {act ? <div className="uis-pagehead__actions">{act}</div> : null}
     </div>

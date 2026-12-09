@@ -289,7 +289,7 @@ ${kindRows}
 
 - Variants: \`lockup\` (mark + wordmark, the default in navs), \`stacked\` (splash, covers, footers only), \`mark\` (rails, docks, favicons, tight mobile bars), \`wordmark\`.
 - Generated marks until the client's logo exists: \`monogram\` (initials in a tile whose corners follow roundness), \`ring\`, \`spark\`, \`stack\`, \`orbit\`, or \`none\`.
-- The client's real logo: upload it and pass \`logoSrc\` (full logo) and \`markSrc\` (mark only) on Root. Never redraw a real company's mark.
+- The client's real logo: upload it and pass \`logoSrc\` (full logo) and \`markSrc\` (mark only) on Root, plus \`logoSrcDark\` / \`markSrcDark\` for dark mode. Never redraw a real company's mark.
 - \`markTone="current"\` follows the text color (works on images and dark bars); \`primary\` fills the mark with the brand color.
 - Placement: \`logoPlacement\` left|center|right on Root sets the default for every nav; each nav also takes its own \`logoPlacement\`.
 - Keep clear space equal to the mark's height. Minimum: mark 20px, lockup 96px wide.

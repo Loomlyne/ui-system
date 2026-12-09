@@ -14,7 +14,8 @@ Plan: 0 of TBD (live steps: ROADMAP Phase 1 Success Criteria, from decisions/202
 Status: Phase 1 publish is done. `0.2.0` (themes rename, neutral default, tokens) published by OIDC in run `43917624097` (`e4a44a2`); `latest` is `0.2.0`, verified by a clean install. `0.1.0` and `0.1.1` stay. Never publish an existing version again
 Quick: 261118 right-to-left safe ui.css shipped: PR #12 squash `2ee3522`, `0.3.3` of both packages published by OIDC in run `44285103323` (core shasum `cd96e115`, react `824ced54`, provenance signed); `latest` is `0.3.3`, verified by a clean install. Claude Design System synced (versions 44, 45). Never publish an existing version again
 Quick: 261209 fields and layout (0.4.0): notched field outline, FormRow, AppShell gutter, Page + content max, List toolbar, on `fix/fields-layout-0.4.0`, PR open, waiting for owner pictures review. Not merged, not published, Claude Design not synced
-Last activity: 2026-12-09 12:05 +0400 — 261209 built, pictured, PR opened
+Quick: 261209 Swapday gaps (0.4.1): account menu (sidebar + dock), logoHref, danger tone, Menu separator, focus/keyboard for Dialog/Drawer/Popover/Menu, Button loading, PageHeader sizes, dark logos, on `fix/swapday-gaps-0.4.1` stacked on #13. Not merged, not published, Claude Design not synced
+Last activity: 2026-12-09 20:47 +0400 — 261209 Swapday gaps built, pictured, PR opened
 
 Progress: [░░░░░░░░░░] 0%
 

@@ -47,6 +47,10 @@ export interface RootProps {
   logoPlacement?: Placement;
   logoSrc?: string;
   markSrc?: string;
+  /** Logo image used in dark mode; falls back to logoSrc. */
+  logoSrcDark?: string;
+  /** Mark image used in dark mode; falls back to markSrc. */
+  markSrcDark?: string;
   markSvg?: string;
   wordmarkCase?: 'normal' | 'upper';
   wordmarkFont?: 'display' | 'body';
@@ -98,6 +102,8 @@ export function configFromProps(p: RootProps): UIConfigInput {
       placement: def(p.logoPlacement) ?? base.brand?.placement,
       logoSrc: def(p.logoSrc) ?? base.brand?.logoSrc,
       markSrc: def(p.markSrc) ?? base.brand?.markSrc,
+      logoSrcDark: def(p.logoSrcDark) ?? base.brand?.logoSrcDark,
+      markSrcDark: def(p.markSrcDark) ?? base.brand?.markSrcDark,
       markSvg: def(p.markSvg) ?? base.brand?.markSvg,
       wordmarkCase: def(p.wordmarkCase) ?? base.brand?.wordmarkCase,
       wordmarkFont: def(p.wordmarkFont) ?? base.brand?.wordmarkFont,

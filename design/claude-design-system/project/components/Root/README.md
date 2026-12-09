@@ -11,7 +11,7 @@ Every other component reads its CSS variables and brand context. Root computes t
 - Shape: `roundness` 0–100 [60], `pill` boolean [false]
 - Type: `fontPreset` modern|geometric|editorial|grotesk|humanist|classic|retail [modern], `displayFont`, `bodyFont` (any Google Fonts family), `buttonCase` normal|upper
 - Feel: `density` compact|comfortable|spacious, `surface` solid|glass (floating navs and popovers), `shadow` none|soft|medium|deep, `border` hairline|none
-- Brand: `wordmark`, `caption`, `initials`, `logoMark` monogram|ring|spark|stack|orbit|none|custom, `logoVariant` lockup|stacked|mark|wordmark, `logoPlacement` left|center|right, `logoSrc`, `markSrc`, `markSvg`, `wordmarkCase`, `markTone` current|primary
+- Brand: `wordmark`, `caption`, `initials`, `logoMark` monogram|ring|spark|stack|orbit|none|custom, `logoVariant` lockup|stacked|mark|wordmark, `logoPlacement` left|center|right, `logoSrc`, `markSrc`, `logoSrcDark`, `markSrcDark` (used when `mode` is dark; fall back to the light images), `markSvg`, `wordmarkCase`, `markTone` current|primary
 - Nav defaults: `frontNav` dock|island|bar|stacked|minimal, `backNav` sidebar|rail|inset|topbar|dock
 - Fields: `fieldLabel` float|above [float] (floating labels in every Input, Select and Textarea)
 - Rendering: `config` (a whole ui.config object), `page` [true] paints bg and ink, `fill` stretches to parent height, `vars` [true] writes variables (false = inherit them from tokens.css), `loadFonts` [true]
