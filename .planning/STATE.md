@@ -13,9 +13,9 @@ Phase: 1 of 5 (npm publish)
 Plan: 0 of TBD (live steps: ROADMAP Phase 1 Success Criteria, from decisions/2026-11-15-npm-*.md, until `/gsd-plan-phase 1` writes 01-01-PLAN.md)
 Status: Phase 1 publish is done. `0.2.0` (themes rename, neutral default, tokens) published by OIDC in run `43917624097` (`e4a44a2`); `latest` is `0.2.0`, verified by a clean install. `0.1.0` and `0.1.1` stay. Never publish an existing version again
 Quick: 261118 right-to-left safe ui.css shipped: PR #12 squash `2ee3522`, `0.3.3` of both packages published by OIDC in run `44285103323` (core shasum `cd96e115`, react `824ced54`, provenance signed); `latest` is `0.3.3`, verified by a clean install. Claude Design System synced (versions 44, 45). Never publish an existing version again
-Quick: 261209 fields and layout (0.4.0): notched field outline, FormRow, AppShell gutter, Page + content max, List toolbar, on `fix/fields-layout-0.4.0`, PR open, waiting for owner pictures review. Not merged, not published, Claude Design not synced
-Quick: 261209 Swapday gaps (0.4.1): account menu (sidebar + dock), logoHref, danger tone, Menu separator, focus/keyboard for Dialog/Drawer/Popover/Menu, Button loading, PageHeader sizes, dark logos, on `fix/swapday-gaps-0.4.1` stacked on #13. Not merged, not published, Claude Design not synced
-Last activity: 2026-12-09 20:47 +0400 — 261209 Swapday gaps built, pictured, PR opened
+Quick: 261209 fields and layout (0.4.0): notched field outline, FormRow, AppShell gutter, Page + content max, List toolbar. PR #13 squash `241f1e4`, shipped inside 0.4.1 (0.4.0 never published)
+Quick: 261209 Swapday gaps (0.4.1): account menu (sidebar + dock), logoHref, danger tone, Menu separator, focus/keyboard for Dialog/Drawer/Popover/Menu, Button loading, PageHeader sizes, dark logos, PR #14 squash `4c54fdf`. `0.4.1` of both packages published by OIDC in run `48356802201` (core shasum `dc6df342`, react `4ddd7b39`); `latest` is `0.4.1`, verified by a clean install. Claude Design System synced (versions 53, 54); canvas bundle v90, 0.4.1 state boards v91. Codex review after 2026-12-12 15:49, findings ship as 0.4.2. Never publish an existing version again
+Last activity: 2026-12-09 21:15 +0400 — 0.4.1 published, Claude Design and canvas synced
 
 Progress: [░░░░░░░░░░] 0%
 

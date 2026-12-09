@@ -19,7 +19,13 @@ Built G-1, G-2, G-3, G-4, G-5, G-7, G-8 on `fix/swapday-gaps-0.4.1` (branched fr
 - `logoHref` defaults to "/" on every back-nav logo (sidebar, rail, topbar, dock, dock header).
 - G-7 "uis-label margin 8px" read as: a `uis-label` or crumbs above the title sit 8px over it.
 
+## Shipped (2026-12-09, owner's word: merge + publish, review on 12 Dec)
+- #13 merged as `241f1e4`, #14 as `4c54fdf`.
+- 21:06 `0.4.1` of both packages published by OIDC, run `48356802201`; `npm view` shows `0.4.1` (core shasum `dc6df34243aa12fb26eae9af009aed0a5319aa9e`, react `4ddd7b394376d5d330fb860ca5ebfb5db5b1a11d`); clean install from npm works.
+- Claude Design System: changed files as version 53 (`1796836138-0d68`), index as version 54 (`1796836196-d365`).
+- Canvas: tokens + bundle copied, version 90 (`1796836233-4ee1`), hashes match local. State boards regenerated as version 91 (`1796836478-d8dc`): Button loading + danger tone rows, Menu disabled/danger/separator, Dialog loading, sidebar account menu open; heights measured in Brave across all 11 styles (Button 1853, Menu 1040, Overlay 1820, NavBack 1440).
+- Found while syncing: the live boards had `type.preset` rewritten to `type.theme` in product skins (engine ignores it, so Vamos, Koussay, Sahti and Obox lost their font preset). The generator now emits top-level `theme`, keeps `type.preset`, calls `buildTokens`; all 15 boards republished.
+
 ## Not verified
 - Screen reader pass (VoiceOver) by a person.
 - Independent review: k0 and Codex both out of quota. Owner chose to merge and publish now; Codex reviews after 12 Dec 15:49, findings ship as 0.4.2.
-- Merge, npm publish, clean install from npm, Claude Design + canvas sync: all wait for owner.
