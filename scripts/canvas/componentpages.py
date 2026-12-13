@@ -81,9 +81,11 @@ def coverage(cov):
 
 
 # ------------------------------------------------------------------ plain-class builders (real ui.css, forced states)
-def btn(variant='primary', text='[Label]', style='', extra='', size='', icon='', icon_right='', icon_only=False, block=False):
-    cls = 'uis-btn uis-btn--' + variant + (' uis-btn--' + size if size else '') + (' uis-btn--icon' if icon_only else '') + (' uis-btn--block' if block else '')
-    inner = (svg(icon) if icon else '') + ('' if icon_only else text) + (svg(icon_right) if icon_right and not icon_only else '')
+def btn(variant='primary', text='[Label]', style='', extra='', size='', icon='', icon_right='', icon_only=False, block=False, tone='', loading=False):
+    if loading:
+        extra += ' disabled="" aria-busy="true"'
+    cls = 'uis-btn uis-btn--' + variant + (' uis-btn--tone-' + tone if tone else '') + (' uis-btn--loading' if loading else '') + (' uis-btn--' + size if size else '') + (' uis-btn--icon' if icon_only else '') + (' uis-btn--block' if block else '')
+    inner = (svg('loading').replace('class="uis-icon"', 'class="uis-icon uis-spinner"') if loading else svg(icon) if icon else '') + ('' if icon_only else text) + (svg(icon_right) if icon_right and not icon_only else '')
     aria = ' aria-label="' + text + '"' if icon_only else ''
     return '<button type="button" class="' + cls + '"' + (' style="' + style + '"' if style else '') + aria + extra + '>' + inner + '</button>'
 
@@ -92,9 +94,10 @@ HOVER_BG = {'primary': 'var(--uis-primary-hover)', 'accent': 'var(--uis-accent-h
             'ghost': 'var(--uis-surface-3)', 'soft': 'color-mix(in oklab, var(--uis-primary-soft), var(--uis-primary) 10%)', 'danger': 'var(--uis-danger-hover)'}
 
 
-def btn_states(v):
-    return [btn(v), btn(v, style='--_bg: ' + HOVER_BG[v] + ';'), btn(v, style=FOCUS), btn(v, style='--_bg: ' + HOVER_BG[v] + '; transform: var(--uis-press);'),
-            btn(v, extra=' disabled=""'), btn(v, '[Saving]', icon='refresh', extra=' disabled="" aria-busy="true"')]
+def btn_states(v, tone=''):
+    hb = 'var(--uis-danger-soft); --_ink: var(--uis-danger-soft-ink)' if tone else HOVER_BG[v]
+    return [btn(v, tone=tone), btn(v, style='--_bg: ' + hb + ';', tone=tone), btn(v, style=FOCUS, tone=tone), btn(v, style='--_bg: ' + hb + '; transform: var(--uis-press);', tone=tone),
+            btn(v, extra=' disabled=""', tone=tone), btn(v, '[Saving]', tone=tone, loading=True)]
 
 
 # Every labelled field keeps its hint slot (owner, 2026-11-09): ui.css gives .uis-hint min-height var(--uis-hint-reserve).
@@ -146,9 +149,14 @@ def tabs(variant, labels=('[Tab A]', '[Tab B]', '[Tab C]'), sel_i=0, tab_style=N
 
 def menu(items, hover=None, focus=None):
     out = ''
-    for i, (label, icon, kbd) in enumerate(items):
+    for i, it in enumerate(items):
+        if it is None:
+            out += '<div role="separator" class="uis-menu__sep"></div>'
+            continue
+        label, icon, kbd = it[:3]
+        flag = it[3] if len(it) > 3 else ''
         st = 'background: var(--uis-surface-3);' if i == hover else (FOCUS + ' outline-offset: -2px;' if i == focus else '')
-        out += ('<a role="menuitem" class="uis-menu__item" href="#"' + (' style="' + st + '"' if st else '') + '>' + (svg(icon) if icon else '') + label +
+        out += ('<a role="menuitem" class="uis-menu__item' + (' uis-menu__item--danger' if flag == 'danger' else '') + '" href="#"' + (' aria-disabled="true"' if flag == 'disabled' else '') + (' style="' + st + '"' if st else '') + '>' + (svg(icon) if icon else '') + label +
                 ('<span class="uis-kbd">' + kbd + '</span>' if kbd else '') + '</a>')
     return '<div role="menu" class="uis-menu">' + out + '</div>'
 
@@ -206,10 +214,10 @@ def fam(**k):
 VARS = ['primary', 'accent', 'secondary', 'outline', 'ghost', 'soft', 'danger']
 fam(id='Button', title='Button', page='Button', what='Button and IconButton. One primary per view; pick by emphasis, not colour.',
     cov={'default': ('shown', 'All 7 variants'), 'hover': ('shown', 'Hover fill per variant'), 'focus': ('shown', '2px focus ring'), 'active': ('shown', 'Pressed: --uis-press'),
-         'selected': ('na', 'Toggles use Tabs (segmented)'), 'disabled': ('shown', '45% opacity, no pointer'), 'loading': ('gap', 'Drawn as disabled + icon; no loading prop yet'),
+         'selected': ('na', 'Toggles use Tabs (segmented)'), 'disabled': ('shown', '45% opacity, no pointer'), 'loading': ('shown', 'loading prop: spinner, label kept, aria-busy'),
          'error': ('na', 'Errors live in Alert or field hints'), 'empty': ('na', 'A button always has a label')},
-    states=section('States', 'Every variant in every state. Hover and pressed are forced with the same variables ui.css uses.',
-                   matrix(['default', 'hover', 'focus', 'pressed', 'disabled', 'loading'], [(v, btn_states(v)) for v in VARS])) +
+    states=section('States', 'Every variant in every state, plus the danger tone on outline and ghost (sign out, remove). Hover and pressed are forced with the same variables ui.css uses.',
+                   matrix(['default', 'hover', 'focus', 'pressed', 'disabled', 'loading'], [(v, btn_states(v)) for v in VARS] + [(v + ' · danger', btn_states(v, 'danger')) for v in ('outline', 'ghost')])) +
     section('Sizes and icons', 'Heights come from --uis-h-sm/md/lg. Icon left for verbs, right for direction, icon-only always has a label.',
             matrix(['text', 'icon left', 'icon right', 'icon only'], [(z, [btn('primary', size=s), btn('primary', size=s, icon='plus'), btn('primary', size=s, icon_right='arrow-right'), btn('primary', '[Add]', size=s, icon='plus', icon_only=True)]) for z, s in [('sm', 'sm'), ('md', ''), ('lg', 'lg')]]) +
             cell('block · phones and forms', '<div style="max-width: 420px;">' + btn('primary', block=True, size='lg') + '</div>') +
@@ -326,12 +334,12 @@ fam(id='Tabs', title='Tabs', page='Tabs', what='Segmented for views of one thing
     section('Live', 'React component, click to switch.', row(X('Tabs', 'items="{{ranges}}"'), X('Tabs', 'items="{{filters}}" variant="pill"'), X('Tabs', 'items="{{pageTabs}}" variant="underline"'), gap=24)))
 
 # Menu / Popover / Tooltip / Kbd --------------------------------------------------------------
-MENU = [('[Profile]', 'user', ''), ('[Billing]', 'card', ''), ('[Settings]', 'settings', '⌘,'), ('[Sign out]', 'logout', '')]
+MENU = [('[Profile]', 'user', ''), ('[Billing]', 'card', ''), ('[Settings]', 'settings', '⌘,'), ('[Team]', 'users', '', 'disabled'), None, ('[Sign out]', 'logout', '', 'danger')]
 fam(id='Menu', title='Menu, popover, tooltip', page='Menu · Popover', what='Floating panels: menus for actions, popovers for small content, tooltips for names of icon buttons.',
     cov={'default': ('shown', 'Item at rest'), 'hover': ('shown', 'Tint'), 'focus': ('shown', 'Inset ring'), 'active': ('na', 'Click runs'),
-         'selected': ('gap', 'No checked menu item yet'), 'disabled': ('gap', 'No disabled item yet'), 'loading': ('na', 'Menus are static'),
-         'error': ('na', 'Destructive items say what they do'), 'empty': ('shown', 'Empty popover (pattern)')},
-    states=section('Menu', 'Item 2 hover, item 3 focus. Shortcuts trail in Kbd.',
+         'selected': ('gap', 'No checked menu item yet'), 'disabled': ('shown', 'aria-disabled, keys skip it'), 'loading': ('na', 'Menus are static'),
+         'error': ('na', 'Danger tone for destructive items'), 'empty': ('shown', 'Empty popover (pattern)')},
+    states=section('Menu', 'Item 2 hover, item 3 focus, item 4 disabled (arrow keys skip it), sign out in the danger tone after a separator. Shortcuts trail in Kbd. Arrows, Home, End and Escape work in the React Menu.',
                    row(cell('in a popover', '<div style="width: 280px;" class="uis-float uis-popover"><p class="uis-popover__title">[Account]</p>' + menu(MENU, hover=1, focus=2) + '</div>'),
                        cell('empty popover', '<div style="width: 280px;" class="uis-float uis-popover"><p class="uis-popover__title">[Recent]</p><p class="uis-body-s" style="margin: 0; padding: 8px 10px; color: var(--uis-ink-2);">[Nothing here yet]</p></div>'),
                        cell('chips in a popover', X('Popover', 'title="[Explore]" style="width: 280px;"', X('Chips', 'items="{{chips}}"'))), gap=24, align='flex-start')) +
@@ -342,7 +350,7 @@ fam(id='Menu', title='Menu, popover, tooltip', page='Menu · Popover', what='Flo
 def stage(inner, h=360):
     return '<div style="position: relative; height: ' + str(h) + 'px; overflow: hidden; border-radius: var(--uis-r-card); border: 1px solid var(--uis-line); background: var(--uis-surface-2);">' + inner + '</div>'
 
-DLG_ACT = lambda danger=False, loading=False: '<div class="uis-dialog__actions">' + btn('outline', '[Cancel]') + (btn('danger' if danger else 'primary', '[Working]', icon='refresh', extra=' disabled="" aria-busy="true"') if loading else btn('danger' if danger else 'primary', '[Confirm]')) + '</div>'
+DLG_ACT = lambda danger=False, loading=False: '<div class="uis-dialog__actions">' + btn('outline', '[Cancel]') + (btn('danger' if danger else 'primary', '[Working]', loading=True) if loading else btn('danger' if danger else 'primary', '[Confirm]')) + '</div>'
 DLG = lambda title, body, act: '<div class="uis-scrim" style="animation: none;"></div><div role="dialog" aria-label="' + title + '" class="uis-dialog" style="animation: none;"><h2 class="uis-h3">' + title + '</h2><p class="uis-body-s uis-muted">' + body + '</p>' + act + '</div>'
 def DRW(title, body, side='right', floating=False, scrim=True, foot=''):
     # Plain markup with animation off: a static board shows the open state, not the first animation frame.
@@ -354,7 +362,7 @@ def DRW(title, body, side='right', floating=False, scrim=True, foot=''):
 
 fam(id='Overlay', title='Dialog and drawer', page='Dialog · Drawer', what='Dialogs confirm one decision; drawers hold a task beside the page. Both sit on a scrim.',
     cov={'default': ('shown', 'Open on scrim'), 'hover': ('na', 'Buttons inside carry it'), 'focus': ('shown', 'Focus on first action'), 'active': ('na', 'Buttons inside'),
-         'selected': ('na', 'Not a choice'), 'disabled': ('shown', 'Confirm disabled until valid'), 'loading': ('gap', 'Drawn with disabled button + icon; no loading prop'),
+         'selected': ('na', 'Not a choice'), 'disabled': ('shown', 'Confirm disabled until valid'), 'loading': ('shown', 'Button loading inside'),
          'error': ('shown', 'Alert inside'), 'empty': ('shown', 'Empty drawer body')},
     states=section('Dialog', 'Confirm, destructive, invalid and working. The scrim is --uis-scrim.',
                    '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">' +
@@ -416,8 +424,8 @@ fam(id='NavBack', title='App navigation parts', page='Nav · App', what='Sidebar
                    '<div style="max-width: 300px; display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--uis-r-card); background: var(--uis-nav-bg); border: 1px solid var(--uis-line);">' +
                    navitem('[Current]', 'grid', current=True, badge='3') + navitem('[Hover]', 'receipt', 'background: var(--uis-surface-3); color: var(--uis-ink);') + navitem('[Focus]', 'users', FOCUS + ' outline-offset: -2px;') +
                    navitem('[Default]', 'settings') + navitem('[With badge]', 'inbox', badge='12') + '</div>') +
-    section('Sidebar and header', 'AppSidebar with a section list and the account, PageHeader with crumbs and one action.',
-            '<div style="display: flex; height: 520px; border: 1px solid var(--uis-line); border-radius: 16px; overflow: hidden;">' + X('AppSidebar', 'sections="{{navSections}}" user="{{navUser}}"') +
+    section('Sidebar and header', 'AppSidebar with a section list and the account menu pinned open (a real button: Enter or ArrowDown opens it, Escape returns focus), PageHeader with crumbs and one action.',
+            '<div style="display: flex; height: 520px; border: 1px solid var(--uis-line); border-radius: 16px; overflow: hidden;">' + X('AppSidebar', 'sections="{{navSections}}" user="{{navUser}}" account-menu="{{accountMenu}}" account-menu-open="{{yes}}"') +
             '<div style="flex: 1; min-width: 0; padding: 24px; background: var(--uis-bg);">' + X('PageHeader', 'title="[Page title]" description="[One line on what this page is for.]" crumbs="{{crumbs}}"', X('Button', 'icon="plus"', '[Create]')) + '</div></div>'))
 
 
@@ -445,6 +453,8 @@ for name in SKIN_ORDER:
         v = next(x for x in p['variants'] if x['key'] == p['default'])
         tag = 'skin · ' + v['tag'].lower() + ' (own values)'
     cfg = copy.deepcopy(v['config'])
+    if 'preset' in cfg:  # top-level theme name: current key is `theme` (type.preset stays: font preset)
+        cfg['theme'] = cfg.pop('preset')
     cfg.get('color', {}).pop('mode', None)
     for f in (v.get('fonts') or '').split('&'):
         if f:
@@ -479,7 +489,8 @@ COMMON = {
     'navCta': {'label': '[Call to action]'},
     'navSections': [{'label': '[Section]', 'items': [{'label': '[Current]', 'icon': 'grid', 'active': True, 'badge': 3}, {'label': '[Item B]', 'icon': 'receipt'}, {'label': '[Item C]', 'icon': 'users'}]},
                     {'label': '[Section]', 'items': [{'label': '[Item D]', 'icon': 'file'}, {'label': '[Settings]', 'icon': 'settings'}]}],
-    'navUser': {'name': '[Person A]', 'meta': '[Role]'}, 'crumbs': ['[Product]', '[Page]'],
+    'navUser': {'name': '[Person A]', 'meta': '[Role]'},
+    'accountMenu': [{'label': '[Profile]', 'icon': 'user'}, {'label': '[Settings]', 'icon': 'settings'}, {'separator': True}, {'label': '[Sign out]', 'icon': 'logout', 'tone': 'danger'}], 'crumbs': ['[Product]', '[Page]'],
 }
 # Tweaks (owner, 2026-11-10: simpler and grouped). One Style pick (engine preset or product skin); every other Tweak
 # starts at "style" and changes the look only when you pick a value, so saved panel defaults never fight the style.
@@ -510,7 +521,7 @@ THEME_JS = ("""  theme() {
     const P = !S ? (st === 'none' ? 'neutral' : st) : null;
     const on = function (v) { return v !== undefined && v !== null && v !== '' && v !== 'style'; };
     // Style first (a product skin config, or an engine preset), then every Tweak you picked on top of it.
-    const c = JSON.parse(JSON.stringify(S ? S.config : (P ? { preset: P } : {})));
+    const c = JSON.parse(JSON.stringify(S ? S.config : (P ? { theme: P } : {})));
     const sub = function (k) { return c[k] = c[k] || {}; };
     if (p.colors === 'custom') { const col = sub('color'); col.primary = p.primary; col.accent = p.accent; col.neutral = p.neutral; delete col.pin; delete col.pinDark; }
     if (on(p.shape) && SH[p.shape]) { const r = sub('radius'); r.roundness = SH[p.shape][0]; r.pill = SH[p.shape][1]; delete r.overrides; }
@@ -524,7 +535,7 @@ THEME_JS = ("""  theme() {
     t.skinStyle = 'display: block;' + (S && !(p.colors === 'custom') ? ' ' + Object.keys(S.vars).map(function (k) { return k + ': ' + S.vars[k]; }).join('; ') : '');
     let label = 'config error', tone = 'danger';
     try {
-      const th = U.buildTheme(c);
+      const th = U.buildTokens(c);
       const rep = U.contrastReport(th).filter(function (x) { return x.mode === t.mode; });
       const fails = rep.filter(function (x) { return !x.pass; }).length;
       if (!rep.length) { label = 'no text pairs checked'; tone = 'ink-3'; }
@@ -547,7 +558,7 @@ def page(title, inner, script, props, h, root=True):
     html = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>' + esc(title) + '</title>\n<script src="./support.js"></script>\n'
             '<link rel="stylesheet" href="ds/uis/components/bundle.css">\n<script src="ds/uis/components/bundle.js"></script>\n</head>\n<body>\n<x-dc>\n'
             '<helmet>\n<link rel="stylesheet" href="' + esc(FONT_URL) + '">\n<style>body{margin:0}</style>\n</helmet>\n' + body +
-            '\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props=\'' + json.dumps(props, separators=(',', ':')) + '\'>\n' + script + '</script>\n</body>\n</html>\n')
+            '\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props=\'' + json.dumps(props, separators=(',', ':'), ensure_ascii=False) + '\'>\n' + script + '</script>\n</body>\n</html>\n')
     assert html.count('<x-import') == html.count('</x-import>'), title
     assert "'" not in json.dumps(props), title
     return html
