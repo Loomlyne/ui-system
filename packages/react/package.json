@@ -1,6 +1,6 @@
 {
   "name": "@loomlyne/ui-system-react",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "UI System React components: Root theme provider, Logo, primitives, frontend navs and backend app shells.",
   "license": "MIT",
   "type": "module",
@@ -24,7 +24,8 @@
   "scripts": {
     "build": "node build.mjs && tsc -p tsconfig.json --emitDeclarationOnly",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "pnpm run build"
+    "prepack": "pnpm run build",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -41,10 +42,11 @@
     "animejs": "^4.5.0"
   },
   "devDependencies": {
+    "@hugeicons/core-free-icons": "4.4.0",
     "@types/react": "^19.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "@hugeicons/core-free-icons": "4.4.0"
+    "vitest": "^3.2.7"
   },
   "publishConfig": {
     "access": "public"

@@ -24,8 +24,25 @@ const useUid = (): string => {
  * Generated brand marks. They follow the system: the monogram's corners track
  * the roundness setting, and color follows either the text color or primary.
  */
+/**
+ * One image, or in auto mode a light/dark pair that CSS switches by the OS
+ * or `<html data-uis-mode>`. The dark copy is hidden from assistive tech.
+ */
+function ThemedImg({ light, dark, auto, isDark, className, alt, style }: { light?: string; dark?: string; auto?: boolean; isDark: boolean; className?: string; alt: string; style?: React.CSSProperties }) {
+  if (auto && light && dark && dark !== light) {
+    return (
+      <>
+        <img className={cx('uis-logo__img', 'uis-logo__img--light', className)} src={light} alt={alt} style={style} />
+        <img className={cx('uis-logo__img', 'uis-logo__img--dark', className)} src={dark} alt="" aria-hidden="true" style={style} />
+      </>
+    );
+  }
+  const src = isDark ? dark || light : light || dark;
+  return src ? <img className={cx('uis-logo__img', className)} src={src} alt={alt} style={style} /> : null;
+}
+
 export function LogoMark(props: LogoMarkProps) {
-  const { brand, tokens } = useUIS();
+  const { brand, tokens, auto } = useUIS();
   const mark = pick(props.mark, brand.mark);
   const tone = pick(props.tone, brand.markTone);
   const dark = tokens.config.color.mode === 'dark';
@@ -38,7 +55,10 @@ export function LogoMark(props: LogoMarkProps) {
 
   if (mark === 'none') return null;
   // An uploaded mark wins unless a specific generated mark was asked for.
-  if (src && (mark === 'custom' || props.mark === undefined || props.src)) return <img className={cx('uis-logo__img', props.className)} src={src} alt="" style={props.style} />;
+  if (src && (mark === 'custom' || props.mark === undefined || props.src)) {
+    if (props.src) return <img className={cx('uis-logo__img', props.className)} src={props.src} alt="" style={props.style} />;
+    return <ThemedImg light={brand.markSrc} dark={brand.markSrcDark} auto={auto} isDark={dark} className={props.className} alt="" style={props.style} />;
+  }
   if (mark === 'custom' && svg) {
     return <span className={cls} style={{ color: tone === 'primary' ? 'var(--uis-primary)' : undefined, ...props.style }} aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />;
   }
@@ -125,7 +145,7 @@ export interface LogoProps {
 
 /** The brand logo in four arrangements: lockup, stacked, mark, wordmark. */
 export function Logo(props: LogoProps) {
-  const { brand, tokens } = useUIS();
+  const { brand, tokens, auto } = useUIS();
   const dark = tokens.config.color.mode === 'dark';
   const variant = pick(props.variant, brand.variant);
   const wordmark = pick(props.wordmark, brand.wordmark);
@@ -138,7 +158,9 @@ export function Logo(props: LogoProps) {
 
   let inner: React.ReactNode;
   if (src && variant !== 'mark') {
-    inner = <img className="uis-logo__img" src={src} alt={wordmark} />;
+    inner = props.src
+      ? <img className="uis-logo__img" src={props.src} alt={wordmark} />
+      : <ThemedImg light={brand.logoSrc} dark={brand.logoSrcDark} auto={auto} isDark={dark} alt={wordmark} />;
   } else if (variant === 'mark') {
     inner = <>{markEl}<span className="uis-sr">{wordmark}</span></>;
   } else {

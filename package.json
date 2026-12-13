@@ -12,7 +12,7 @@
     "design": "node scripts/build-design.mjs",
     "assets": "node scripts/build-assets.mjs",
     "dev": "pnpm --filter playground dev",
-    "test": "node --test \"packages/core/test/*.test.mjs\"",
+    "test": "node --test \"packages/core/test/*.test.mjs\" && pnpm --filter @loomlyne/ui-system-react test",
     "playground:build": "pnpm --filter playground build"
   },
   "devDependencies": {

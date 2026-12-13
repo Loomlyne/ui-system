@@ -166,12 +166,14 @@ export function Root(props: RootProps) {
   const tokens = React.useMemo(() => buildTokens(resolveConfig(input)), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const mode = tokens.config.color.mode;
   useFonts(tokens.fontsUrl, props.loadFonts !== false);
-  const ctx = React.useMemo(() => ({ tokens, theme: tokens, brand: tokens.config.brand }), [tokens]);
+  const auto = props.vars === false;
+  const ctx = React.useMemo(() => ({ tokens, theme: tokens, brand: tokens.config.brand, auto }), [tokens, auto]);
   const style: React.CSSProperties = {
     ...(props.vars === false ? null : (tokens.vars(mode) as React.CSSProperties)),
     ...(props.fill ? { height: '100%' } : null),
     ...(props.page !== false ? { background: 'var(--uis-bg)', color: 'var(--uis-ink)' } : null),
-    colorScheme: mode,
+    // Auto mode: the page's CSS picks light or dark, so native controls follow both.
+    colorScheme: auto ? 'light dark' : mode,
     ...props.style,
   };
   return (
