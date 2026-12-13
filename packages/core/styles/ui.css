@@ -276,14 +276,14 @@
 .uis-tabs { display: inline-flex; align-items: center; gap: 4px; }
 .uis-tab { display: inline-flex; align-items: center; gap: 8px; height: var(--uis-h-sm); padding: 0 14px; border: 0; border-radius: var(--uis-r-control); background: transparent; color: var(--uis-ink-2); font: 500 14px/1 var(--uis-font-body); white-space: nowrap; cursor: pointer; text-decoration: none; transition: background var(--uis-dur-fast) ease, color var(--uis-dur-fast) ease; }
 .uis-tab:hover { color: var(--uis-ink); background: var(--uis-surface-3); }
-.uis-tab[aria-selected="true"] { color: var(--uis-ink); background: var(--uis-surface-3); font-weight: 600; }
+.uis-tab:is([aria-selected="true"], [aria-current="page"], [aria-pressed="true"]) { color: var(--uis-ink); background: var(--uis-surface-3); font-weight: 600; }
 .uis-tabs--segmented { padding: 4px; border-radius: calc(var(--uis-r-control) + 4px); background: var(--uis-surface-2); border: 1px solid var(--uis-line); }
 .uis-tabs--segmented .uis-tab:hover { background: transparent; }
-.uis-tabs--segmented .uis-tab[aria-selected="true"] { background: var(--uis-surface); box-shadow: var(--uis-shadow-sm); }
-.uis-tabs--pill .uis-tab[aria-selected="true"] { background: var(--uis-primary); color: var(--uis-primary-ink); }
+.uis-tabs--segmented .uis-tab:is([aria-selected="true"], [aria-current="page"], [aria-pressed="true"]) { background: var(--uis-surface); box-shadow: var(--uis-shadow-sm); }
+.uis-tabs--pill .uis-tab:is([aria-selected="true"], [aria-current="page"], [aria-pressed="true"]) { background: var(--uis-primary); color: var(--uis-primary-ink); }
 .uis-tabs--underline { gap: 24px; border-bottom: 1px solid var(--uis-line); display: flex; }
 .uis-tabs--underline .uis-tab { height: 44px; padding: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -2px 0 transparent; }
-.uis-tabs--underline .uis-tab[aria-selected="true"] { background: transparent; box-shadow: inset 0 -2px 0 var(--uis-ink); }
+.uis-tabs--underline .uis-tab:is([aria-selected="true"], [aria-current="page"], [aria-pressed="true"]) { background: transparent; box-shadow: inset 0 -2px 0 var(--uis-ink); }
 
 /* ---------- Avatar ---------- */
 .uis-avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; overflow: hidden; border-radius: var(--uis-r-avatar); background: var(--uis-accent-soft); color: var(--uis-accent-soft-ink); font: 600 13px/1 var(--uis-font-body); }
@@ -317,6 +317,7 @@ button.uis-menu__item { width: 100%; border: 0; background: transparent; text-al
 .uis-menu__item--danger:is(:hover, :focus-visible) { background: var(--uis-danger-soft); }
 .uis-menu__item--danger:is(:hover, :focus-visible), .uis-menu__item--danger:is(:hover, :focus-visible) .uis-icon { color: var(--uis-danger-soft-ink); }
 .uis-menu__sep { height: 1px; margin: 4px 8px; background: var(--uis-line); }
+.uis-menu__title { padding: 8px 12px 6px; color: var(--uis-ink-2); font: 600 13px/1.3 var(--uis-font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A menu anchored to its button: opens above it (account foot, dock avatar). */
 .uis-anchor { position: relative; display: flex; }
 .uis-anchor > button { flex: 1; }
@@ -382,6 +383,16 @@ button.uis-menu__item { width: 100%; border: 0; background: transparent; text-al
 .uis-logo--stacked.uis-logo--xl { --_mark: 104px; }
 .uis-logo__mark { width: var(--_mark); height: var(--_mark); display: block; flex-shrink: 0; overflow: visible; }
 .uis-logo__img { height: calc(var(--_mark) * 1.1); width: auto; display: block; }
+/* Auto mode: Root vars={false} renders a light/dark pair; the OS picks, an explicit mode on an ancestor wins. */
+.uis-logo__img--dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .uis-logo__img--light { display: none; }
+  .uis-logo__img--dark { display: block; }
+}
+:is([data-uis-mode="light"], .light) .uis-logo__img--light { display: block; }
+:is([data-uis-mode="light"], .light) .uis-logo__img--dark { display: none; }
+:is([data-uis-mode="dark"], .dark) .uis-logo__img--light { display: none; }
+:is([data-uis-mode="dark"], .dark) .uis-logo__img--dark { display: block; }
 .uis-logo__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .uis-logo--stacked .uis-logo__text { align-items: center; gap: 6px; }
 .uis-logo__word { font-family: var(--uis-wordmark-font); font-weight: var(--uis-wordmark-weight); font-stretch: var(--uis-wordmark-stretch); font-size: var(--_word); letter-spacing: var(--uis-wordmark-tracking); text-transform: var(--uis-wordmark-case); white-space: nowrap; color: var(--uis-wordmark); }

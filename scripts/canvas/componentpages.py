@@ -147,8 +147,8 @@ def tabs(variant, labels=('[Tab A]', '[Tab B]', '[Tab C]'), sel_i=0, tab_style=N
     return '<div role="tablist" class="uis-tabs' + ('' if variant == 'plain' else ' uis-tabs--' + variant) + '">' + items + '</div>'
 
 
-def menu(items, hover=None, focus=None):
-    out = ''
+def menu(items, hover=None, focus=None, title=None):
+    out = '<div role="presentation" class="uis-menu__title">' + title + '</div>' if title else ''
     for i, it in enumerate(items):
         if it is None:
             out += '<div role="separator" class="uis-menu__sep"></div>'
@@ -327,11 +327,15 @@ fam(id='Table', title='Table and stat', page='Table · Stat', what='Tables for r
 TV = ['segmented', 'pill', 'underline', 'plain']
 fam(id='Tabs', title='Tabs', page='Tabs', what='Segmented for views of one thing, pill for filters, underline for page sections.',
     cov={'default': ('shown', 'Four variants'), 'hover': ('shown', 'Ink + tint'), 'focus': ('shown', 'Focus ring'), 'active': ('na', 'Click selects'),
-         'selected': ('shown', 'aria-selected'), 'disabled': ('gap', 'No disabled tab yet'), 'loading': ('na', 'Content loads, not tabs'),
+         'selected': ('shown', 'aria-selected; link tabs aria-current="page"'), 'disabled': ('gap', 'No disabled tab yet'), 'loading': ('na', 'Content loads, not tabs'),
          'error': ('na', 'Not an input'), 'empty': ('na', 'Always one tab')},
     states=section('States', 'Tab A is selected; B shows hover, C shows focus.',
                    matrix(['selected · hover · focus', 'with icons'], [(v, [tabs(v, tab_style={1: 'color: var(--uis-ink); background: ' + ('transparent' if v == 'segmented' else 'var(--uis-surface-3)') + ';', 2: FOCUS + ' outline-offset: -2px;'}), tabs(v, icon=True)]) for v in TV], first=110)) +
-    section('Live', 'React component, click to switch.', row(X('Tabs', 'items="{{ranges}}"'), X('Tabs', 'items="{{filters}}" variant="pill"'), X('Tabs', 'items="{{pageTabs}}" variant="underline"'), gap=24)))
+    section('Link tabs', 'Items with href render a nav of real links; the current page has aria-current="page" and the selected look. Tab moves through them in order (0.4.2).',
+            matrix(['current · hover · focus'], [(v, ['<nav aria-label="[Profile]" class="uis-tabs' + ('' if v == 'plain' else ' uis-tabs--' + v) + '">' +
+                ''.join('<a class="uis-tab" href="?tab=' + str(i) + '"' + (' aria-current="page"' if i == 0 else '') + (' style="color: var(--uis-ink); background: ' + ('transparent' if v == 'segmented' else 'var(--uis-surface-3)') + ';"' if i == 1 else (' style="' + FOCUS + ' outline-offset: -2px;"' if i == 2 else '')) + '>' + l + '</a>'
+                        for i, l in enumerate(['[Listings]', '[Reviews]', '[About]'])) + '</nav>']) for v in TV], first=110)) +
+    section('Live', 'React component, click to switch.', row(X('Tabs', 'items="{{ranges}}"'), X('Tabs', 'items="{{filters}}" variant="pill"'), X('Tabs', 'items="{{pageTabs}}" variant="underline"'), X('Tabs', 'items="{{linkTabs}}" value="[Reviews]" variant="underline" label="[Profile]"'), gap=24)))
 
 # Menu / Popover / Tooltip / Kbd --------------------------------------------------------------
 MENU = [('[Profile]', 'user', ''), ('[Billing]', 'card', ''), ('[Settings]', 'settings', '⌘,'), ('[Team]', 'users', '', 'disabled'), None, ('[Sign out]', 'logout', '', 'danger')]
@@ -341,6 +345,7 @@ fam(id='Menu', title='Menu, popover, tooltip', page='Menu · Popover', what='Flo
          'error': ('na', 'Danger tone for destructive items'), 'empty': ('shown', 'Empty popover (pattern)')},
     states=section('Menu', 'Item 2 hover, item 3 focus, item 4 disabled (arrow keys skip it), sign out in the danger tone after a separator. Shortcuts trail in Kbd. Arrows, Home, End and Escape work in the React Menu.',
                    row(cell('in a popover', '<div style="width: 280px;" class="uis-float uis-popover"><p class="uis-popover__title">[Account]</p>' + menu(MENU, hover=1, focus=2) + '</div>'),
+                       cell('menu title · accountMenuTitle', '<div style="width: 280px;" class="uis-float"><div role="menu" class="uis-menu" style="padding: 6px;">' + menu(MENU[:3] + [None, MENU[5]], title='[you@example.com]') + '</div></div>'),
                        cell('empty popover', '<div style="width: 280px;" class="uis-float uis-popover"><p class="uis-popover__title">[Recent]</p><p class="uis-body-s" style="margin: 0; padding: 8px 10px; color: var(--uis-ink-2);">[Nothing here yet]</p></div>'),
                        cell('chips in a popover', X('Popover', 'title="[Explore]" style="width: 280px;"', X('Chips', 'items="{{chips}}"'))), gap=24, align='flex-start')) +
     section('Tooltip and Kbd', 'Tooltips name an icon; never put actions in them.',
@@ -424,8 +429,13 @@ fam(id='NavBack', title='App navigation parts', page='Nav · App', what='Sidebar
                    '<div style="max-width: 300px; display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--uis-r-card); background: var(--uis-nav-bg); border: 1px solid var(--uis-line);">' +
                    navitem('[Current]', 'grid', current=True, badge='3') + navitem('[Hover]', 'receipt', 'background: var(--uis-surface-3); color: var(--uis-ink);') + navitem('[Focus]', 'users', FOCUS + ' outline-offset: -2px;') +
                    navitem('[Default]', 'settings') + navitem('[With badge]', 'inbox', badge='12') + '</div>') +
-    section('Sidebar and header', 'AppSidebar with a section list and the account menu pinned open (a real button: Enter or ArrowDown opens it, Escape returns focus), PageHeader with crumbs and one action.',
-            '<div style="display: flex; height: 520px; border: 1px solid var(--uis-line); border-radius: 16px; overflow: hidden;">' + X('AppSidebar', 'sections="{{navSections}}" user="{{navUser}}" account-menu="{{accountMenu}}" account-menu-open="{{yes}}"') +
+    section('Collapse toggle', 'Renders only when the app passes onCollapse (0.4.2); without it there is no toggle, never a dead control. aria-expanded follows collapsed.',
+            row(cell('expanded · aria-expanded="true"', '<button type="button" class="uis-iconbtn" aria-label="Collapse sidebar" aria-expanded="true">' + svg('sidebar') + '</button>'),
+                cell('collapsed · aria-expanded="false"', '<button type="button" class="uis-iconbtn" aria-label="Expand sidebar" aria-expanded="false">' + svg('sidebar') + '</button>'),
+                cell('focus', '<button type="button" class="uis-iconbtn" aria-label="Collapse sidebar" aria-expanded="true" style="' + FOCUS + '">' + svg('sidebar') + '</button>'),
+                cell('no onCollapse', '<span class="uis-body-s" style="color: var(--uis-ink-2);">[No toggle]</span>'), gap=28)) +
+    section('Sidebar and header', 'AppSidebar with a section list and the account menu pinned open with its title (a real button: Enter or ArrowDown opens it, Escape returns focus). PageHeader crumbs: links where they have href, the last one is the current page as text (aria-current="page").',
+            '<div style="display: flex; height: 520px; border: 1px solid var(--uis-line); border-radius: 16px; overflow: hidden;">' + X('AppSidebar', 'sections="{{navSections}}" user="{{navUser}}" account-menu="{{accountMenu}}" account-menu-title="[you@example.com]" account-menu-open="{{yes}}"') +
             '<div style="flex: 1; min-width: 0; padding: 24px; background: var(--uis-bg);">' + X('PageHeader', 'title="[Page title]" description="[One line on what this page is for.]" crumbs="{{crumbs}}"', X('Button', 'icon="plus"', '[Create]')) + '</div></div>'))
 
 
@@ -490,7 +500,8 @@ COMMON = {
     'navSections': [{'label': '[Section]', 'items': [{'label': '[Current]', 'icon': 'grid', 'active': True, 'badge': 3}, {'label': '[Item B]', 'icon': 'receipt'}, {'label': '[Item C]', 'icon': 'users'}]},
                     {'label': '[Section]', 'items': [{'label': '[Item D]', 'icon': 'file'}, {'label': '[Settings]', 'icon': 'settings'}]}],
     'navUser': {'name': '[Person A]', 'meta': '[Role]'},
-    'accountMenu': [{'label': '[Profile]', 'icon': 'user'}, {'label': '[Settings]', 'icon': 'settings'}, {'separator': True}, {'label': '[Sign out]', 'icon': 'logout', 'tone': 'danger'}], 'crumbs': ['[Product]', '[Page]'],
+    'accountMenu': [{'label': '[Profile]', 'icon': 'user'}, {'label': '[Settings]', 'icon': 'settings'}, {'separator': True}, {'label': '[Sign out]', 'icon': 'logout', 'tone': 'danger'}], 'crumbs': [{'label': '[Product]', 'href': '/'}, {'label': '[Section]', 'href': '/section'}, '[Page]'],
+    'linkTabs': [{'label': '[Listings]', 'href': '?tab=listings'}, {'label': '[Reviews]', 'href': '?tab=reviews'}, {'label': '[About]', 'href': '?tab=about'}],
 }
 # Tweaks (owner, 2026-11-10: simpler and grouped). One Style pick (engine preset or product skin); every other Tweak
 # starts at "style" and changes the look only when you pick a value, so saved panel defaults never fight the style.

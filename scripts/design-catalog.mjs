@@ -58,6 +58,8 @@ Without props it renders the brand set on Root. The generated marks (monogram, r
 
 **Custom logos:** upload the client's SVG/PNG and pass it as \`logoSrc\` (full logo) and \`markSrc\` (mark) on Root; rails, docks and favicons use the mark. For a dark-mode version pass \`logoSrcDark\` and \`markSrcDark\`; without them dark mode keeps the light images.
 
+**Auto mode** (Root \`vars={false}\`, the page's theme CSS picks light or dark): Root sets \`color-scheme: light dark\` and, when a dark image differs, the logo renders both images (\`uis-logo__img--light\` and \`uis-logo__img--dark\`, the dark one \`aria-hidden\`). CSS shows one: the OS preference by default, and \`data-uis-mode\` or a \`.light\`/\`.dark\` class on an ancestor (e.g. \`<html>\`) wins. No script, no flash.
+
 **Clear space:** keep at least the mark's height clear on every side. **Minimum size:** mark 20px, lockup 96px wide. Use \`stacked\` only on splash screens, covers and footers, never inside a nav bar.`,
     preview: `row(h(U.Logo, null), h(U.Logo, { variant: 'stacked' }), h(U.Logo, { variant: 'mark', size: 'lg' }), h(U.Logo, { variant: 'wordmark', size: 'lg' }), h(U.Logo, { mark: 'ring' }), h(U.Logo, { mark: 'spark' }), h(U.Logo, { mark: 'stack' }), h(U.Logo, { mark: 'orbit', tone: 'primary' }))`,
   },
@@ -80,7 +82,7 @@ Sizes: 16 in dense tables and badges, 18 in buttons and nav items, 20–24 stand
 
 Height follows density (\`--uis-h-sm|md|lg\`), corners follow \`--uis-r-control\` (full pill when Root \`pill\` is on), letter case follows \`buttonCase\`. Face, weight, size and width come from the font preset (\`--uis-btn-font\`, \`--uis-btn-weight\`, \`--uis-btn-size\`); the press effect is \`--uis-press\`.
 
-**Props:** \`variant\` primary|accent|secondary|outline|ghost|soft|danger|light|glass, \`tone\` danger (outline and ghost: text \`--uis-danger-text\`, outline border \`--uis-danger-soft\`), \`size\` sm|md|lg, \`icon\`, \`iconRight\`, \`iconOnly\` (+ \`label\`), \`block\`, \`href\` (renders a link), \`disabled\`, \`loading\` (keeps the label, shows a spinner in place of the icon, sets \`aria-busy\` and disables; the spinner stops under reduced motion).
+**Props:** \`variant\` primary|accent|secondary|outline|ghost|soft|danger|light|glass, \`tone\` danger (outline and ghost: text \`--uis-danger-text\`, outline border \`--uis-danger-soft\`), \`size\` sm|md|lg, \`icon\`, \`iconRight\`, \`iconOnly\` (+ \`label\`), \`block\`, \`href\` (renders a link), \`disabled\`, \`loading\` (keeps the label, shows a spinner in place of the icon, sets \`aria-busy\` and disables; the spinner stops under reduced motion), \`type\`, \`form\` (id of a form outside the button, e.g. a Dialog footer submitting the body's form), \`name\` and \`value\` (sent with the form).
 
 **Classes:** \`uis-btn uis-btn--outline uis-btn--tone-danger\`; loading adds \`uis-btn--loading\` and a \`uis-spinner\` icon (\`Spinner\` component).
 
@@ -182,8 +184,10 @@ Shape follows roundness: softened square at low roundness, circle from 70 or in 
     name: 'Tabs', group: 'Display', height: 150,
     readme: `Switch between views of the same content: \`segmented\` for compact filters, \`pill\` for prominent sections, \`underline\` for page-level tabs.
 
-**Props:** \`items\` (strings or {label, value, icon}), \`value\`/\`defaultValue\`, \`onChange\`, \`variant\` segmented|pill|underline|plain.`,
-    preview: `h('div', null, row(h(U.Tabs, { items: ['Day', 'Week', 'Month'] }), h(U.Tabs, { items: ['All', 'Active', 'Archived'], variant: 'pill' })), h('div', { style: { padding: '0 20px 20px' } }, h(U.Tabs, { items: ['Overview', 'Activity', 'Settings'], variant: 'underline' })))`,
+**Props:** \`items\` (strings or {label, value, icon, href}), \`value\`/\`defaultValue\`, \`onChange\`, \`variant\` segmented|pill|underline|plain, \`label\` (accessible name).
+
+**Link tabs:** when items have \`href\` (routes, \`?tab=\`), Tabs renders \`<nav>\` with real \`<a class="uis-tab">\` links; the current one gets \`aria-current="page"\` and the selected look. Keyboard order is the item order, Tab moves between links. Without \`href\` it stays a \`tablist\` of buttons.`,
+    preview: `h('div', null, row(h(U.Tabs, { items: ['Day', 'Week', 'Month'] }), h(U.Tabs, { items: ['All', 'Active', 'Archived'], variant: 'pill' })), h('div', { style: { padding: '0 20px 20px' } }, h(U.Tabs, { items: ['Overview', 'Activity', 'Settings'], variant: 'underline' })), h('div', { style: { padding: '0 20px 20px' } }, h(U.Tabs, { label: 'Profile', value: 'reviews', variant: 'underline', items: [{ label: 'Listings', value: 'listings', href: '?tab=listings' }, { label: 'Reviews', value: 'reviews', href: '?tab=reviews' }, { label: 'About', value: 'about', href: '?tab=about' }] })))`,
   },
   {
     name: 'Progress', group: 'Display', height: 90,
@@ -232,7 +236,7 @@ Effects: \`fade-up\` (default), \`fade\`, \`scale-in\`, \`slide-left\`, \`slide-
 
 **Props:** \`title\`, \`open\`, \`onClose\`, children. With \`onClose\`, Escape closes it and gives focus back to the trigger, and a click or Tab out of it closes it (Tab is never trapped). \`Chips\` takes \`items\` [{label, href}].
 
-**Menu:** \`items\` [{label, icon, kbd, href, onClick, tone: 'danger', disabled}] and \`{ separator: true }\` for a divider; \`label\`, \`autoFocus\`, \`onClose\`. Keyboard: one item in the Tab order, Arrow Up/Down move (wrapping), Home/End jump, Escape calls \`onClose\`. Classes: \`uis-menu__item--danger\` (text \`--uis-danger-text\`, 4.5:1 in both modes), \`uis-menu__sep\`.`,
+**Menu:** \`items\` [{label, icon, kbd, href, onClick, tone: 'danger', disabled}] and \`{ separator: true }\` for a divider; \`label\`, \`title\` (visible heading above the items, e.g. the signed-in email; it also names the menu, class \`uis-menu__title\`), \`autoFocus\`, \`onClose\`. Keyboard: one item in the Tab order, Arrow Up/Down move (wrapping), Home/End jump, Escape calls \`onClose\`. Classes: \`uis-menu__item--danger\` (text \`--uis-danger-text\`, 4.5:1 in both modes), \`uis-menu__sep\`.`,
     preview: `row(h(U.Popover, { title: 'Account' }, h(U.Menu, { items: [{ label: 'Profile', icon: 'user' }, { label: 'Billing', icon: 'card' }, { separator: true }, { label: 'Sign out', icon: 'logout', kbd: '⇧Q', tone: 'danger' }] })), h(U.Popover, { title: 'Explore' }, h(U.Chips, { items: [{ label: 'Menu' }, { label: 'Catering' }, { label: 'About' }, { label: 'Contact' }] })))`,
   },
   {
@@ -308,7 +312,7 @@ Best for studios, luxury, architecture, hospitality and one-page sites.
 
 \`variant\`: \`sidebar\` (full sidebar, default for dashboards), \`rail\` (icon rail, for tools that need width), \`inset\` (sidebar on a tinted frame, content in a floating panel), \`topbar\` (horizontal tabs, for apps with 3–6 sections), \`dock\` (floating command dock, for canvas-style editors).
 
-**Props:** \`variant\`, \`sections\` [{label, items: [{label, icon, href, active, badge}]}], \`user\` {name, meta}, \`workspace\` {name, plan}, \`search\`, \`actions\`, \`footerItems\`, \`tip\`, \`header\`, \`logoPlacement\`, \`logoHref\` ['/'], \`accountMenu\`, \`onAccount\` (sidebar foot and phone dock avatar), children. Give it a sized parent.
+**Props:** \`variant\`, \`sections\` [{label, items: [{label, icon, href, active, badge}]}], \`user\` {name, meta}, \`workspace\` {name, plan}, \`search\`, \`actions\`, \`footerItems\`, \`tip\`, \`header\`, \`logoPlacement\`, \`logoHref\` ['/'], \`accountMenu\`, \`accountMenuTitle\`, \`onAccount\` (sidebar foot and phone dock avatar), \`collapsed\` and \`onCollapse\` (sidebar toggle), children. Give it a sized parent.
 
 **Gutter:** the main area owns the side padding: \`--uis-gutter\` = 16px on phone, 24px on tablet (768–1023), 32px on desktop (\`sizes.gutterPhone\`, \`gutterTablet\`, \`gutterDesktop\`). PageHeader, Tabs and every body block share it; never add page margins in a product. Wrap the page in **Page** for the content width.`,
     preview: `h('div', { style: { height: 460 } }, h(U.AppShell, { variant: 'inset', sections: sections, user: user }, page()))`,
@@ -319,8 +323,8 @@ Best for studios, luxury, architecture, hospitality and one-page sites.
 
 The panel is \`--uis-nav-bg\`; the current page is \`--uis-nav-active-bg\` with \`--uis-nav-active-ink\` and a 2px start bar in \`--uis-nav-active-bar\` (transparent by default; off-white panel, white item, ink bar in atelier).
 
-**Props:** \`sections\`, \`workspace\`, \`search\` (true or placeholder), \`user\`, \`logoPlacement\` left|center|right, \`logoVariant\`, \`logoHref\` ['/'], \`footer\`, \`accountMenu\` (Menu items; the account block becomes a real button with \`aria-haspopup="menu"\` and \`aria-expanded\`, and the menu opens above it), \`onAccount\`, \`accountMenuOpen\` (start open, for boards).`,
-    preview: `h('div', { style: { display: 'grid', gridTemplateColumns: '264px 1fr', height: 520 } }, h(U.AppSidebar, { sections: sections, workspace: workspace, user: user, accountMenu: accountMenu, accountMenuOpen: true }), h('div', { style: { background: 'var(--bg)' } }))`,
+**Props:** \`sections\`, \`workspace\`, \`search\` (true or placeholder), \`user\`, \`logoPlacement\` left|center|right, \`logoVariant\`, \`logoHref\` ['/'], \`footer\`, \`accountMenu\` (Menu items; the account block becomes a real button with \`aria-haspopup="menu"\` and \`aria-expanded\`, and the menu opens above it), \`accountMenuTitle\` (heading at the top of that menu, e.g. the signed-in email), \`onAccount\`, \`accountMenuOpen\` (start open, for boards), \`collapsed\` and \`onCollapse\`: the collapse toggle in the head renders only with \`onCollapse\` (never a dead control); it is labelled Collapse/Expand sidebar with \`aria-expanded\`, and the sidebar gets \`data-collapsed\`. Your app applies the collapsed layout.`,
+    preview: `h('div', { style: { display: 'grid', gridTemplateColumns: '264px 1fr', height: 520 } }, h(U.AppSidebar, { sections: sections, workspace: workspace, user: user, accountMenu: accountMenu, accountMenuTitle: 'you@example.com', accountMenuOpen: true, onCollapse: function () {} }), h('div', { style: { background: 'var(--bg)' } }))`,
   },
   {
     name: 'AppRail', group: 'Navigation: Backend', height: 460,
@@ -340,15 +344,15 @@ The panel is \`--uis-nav-bg\`; the current page is \`--uis-nav-active-bg\` with 
     name: 'AppDock', group: 'Navigation: Backend', height: 320,
     readme: `A floating command dock for canvas-style apps: mark, icon links with tooltips above, search, avatar.
 
-**Props:** \`items\` (or \`sections\`), \`user\`, \`search\`, \`tip\`, \`logoHref\` ['/'], \`accountMenu\`, \`onAccount\`, \`accountMenuOpen\`. With an account menu the avatar becomes a button and the menu opens above it, aligned to the end. AppShell passes the same account props to the phone dock under 768px.`,
-    preview: `stage(h(U.AppDock, { sections: sections, user: user, accountMenu: accountMenu, accountMenuOpen: true }), 320)`,
+**Props:** \`items\` (or \`sections\`), \`user\`, \`search\`, \`tip\`, \`logoHref\` ['/'], \`accountMenu\`, \`accountMenuTitle\`, \`onAccount\`, \`accountMenuOpen\`. With an account menu the avatar becomes a button and the menu opens above it, aligned to the end. AppShell passes the same account props to the phone dock under 768px.`,
+    preview: `stage(h(U.AppDock, { sections: sections, user: user, accountMenu: accountMenu, accountMenuTitle: 'you@example.com', accountMenuOpen: true }), 320)`,
   },
   {
     name: 'PageHeader', group: 'Navigation: Backend', height: 150,
     readme: `The top of a backend page: breadcrumbs, title (\`uis-h1\`, 30px), description (\`uis-body-s\`, 14px, 8px below the title) and actions. Crumbs or a \`uis-label\` above the title sit 8px over it.
 
-**Props:** \`title\`, \`description\`, \`crumbs\` (strings), \`actions\`; children also render in the actions slot. Inside AppShell it drops its own side padding and uses the shell gutter.`,
-    preview: `h(U.PageHeader, { title: 'Invoices', description: 'Track what is paid, pending and overdue.', crumbs: ['Workspace', 'Billing'], actions: h(React.Fragment, null, h(U.Button, { variant: 'outline', icon: 'download' }, 'Export'), h(U.Button, { icon: 'plus' }, 'New invoice')) })`,
+**Props:** \`title\`, \`description\`, \`crumbs\` (strings or {label, href}; inside \`<nav aria-label="Breadcrumb">\`, items with \`href\` are links, strings are text, the last crumb is the current page as text with \`aria-current="page"\`; never \`href="#"\`), \`actions\`; children also render in the actions slot. Inside AppShell it drops its own side padding and uses the shell gutter.`,
+    preview: `h(U.PageHeader, { title: 'Invoices', description: 'Track what is paid, pending and overdue.', crumbs: [{ label: 'Workspace', href: '/' }, { label: 'Billing', href: '/billing' }, 'Invoices'], actions: h(React.Fragment, null, h(U.Button, { variant: 'outline', icon: 'download' }, 'Export'), h(U.Button, { icon: 'plus' }, 'New invoice')) })`,
   },
   {
     name: 'FormRow', group: 'Forms', height: 150,

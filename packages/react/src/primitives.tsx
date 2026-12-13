@@ -19,6 +19,11 @@ export interface ButtonProps extends Anchorish {
   /** Pending: keeps the label, shows a spinner, sets aria-busy and disables the button. */
   loading?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  /** Id of the form this button submits, when it sits outside that form (a Dialog footer). */
+  form?: string;
+  /** Sent with the form as name=value when this button submits it. */
+  name?: string;
+  value?: string;
   label?: string;
   className?: string;
   style?: React.CSSProperties;
@@ -29,7 +34,7 @@ export function Spinner({ size, label, className, style }: { size?: number; labe
   return <Icon name="loading" size={size} label={label} className={cx('uis-spinner', className)} style={style} />;
 }
 
-export function Button({ variant = 'primary', tone, size = 'md', icon, iconRight, iconOnly, block, disabled, loading, type = 'button', label, href, onClick, target, className, style, children }: ButtonProps) {
+export function Button({ variant = 'primary', tone, size = 'md', icon, iconRight, iconOnly, block, disabled, loading, type = 'button', form, name, value, label, href, onClick, target, className, style, children }: ButtonProps) {
   const cls = cx('uis-btn', `uis-btn--${variant}`, tone && `uis-btn--tone-${tone}`, size !== 'md' && `uis-btn--${size}`, iconOnly && 'uis-btn--icon', block && 'uis-btn--block', loading && 'uis-btn--loading', className);
   const off = disabled || loading;
   const content = (
@@ -41,7 +46,7 @@ export function Button({ variant = 'primary', tone, size = 'md', icon, iconRight
   );
   const aria = iconOnly ? label ?? (typeof children === 'string' ? children : undefined) : undefined;
   if (href) return <a className={cls} href={off ? undefined : href} onClick={off ? undefined : onClick} target={target} style={style} aria-label={aria} aria-disabled={off || undefined} aria-busy={loading || undefined} role={off ? 'link' : undefined}>{content}</a>;
-  return <button className={cls} type={type} onClick={onClick} disabled={off} style={style} aria-label={aria} aria-busy={loading || undefined}>{content}</button>;
+  return <button className={cls} type={type} form={form} name={name} value={value} onClick={onClick} disabled={off} style={style} aria-label={aria} aria-busy={loading || undefined}>{content}</button>;
 }
 
 export interface IconButtonProps extends Anchorish {
@@ -49,11 +54,13 @@ export interface IconButtonProps extends Anchorish {
   label: string;
   count?: number | string;
   dot?: boolean;
+  /** For a button that shows or hides a region (a sidebar): sets aria-expanded. */
+  expanded?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
 
-export function IconButton({ icon, label, count, dot, href, onClick, className, style }: IconButtonProps) {
+export function IconButton({ icon, label, count, dot, expanded, href, onClick, className, style }: IconButtonProps) {
   const inner = (
     <>
       <Icon name={icon} />
@@ -62,7 +69,7 @@ export function IconButton({ icon, label, count, dot, href, onClick, className, 
     </>
   );
   if (href) return <a className={cx('uis-iconbtn', className)} href={href} onClick={onClick} aria-label={label} title={label} style={style}>{inner}</a>;
-  return <button type="button" className={cx('uis-iconbtn', className)} onClick={onClick} aria-label={label} title={label} style={style}>{inner}</button>;
+  return <button type="button" className={cx('uis-iconbtn', className)} onClick={onClick} aria-label={label} aria-expanded={expanded} title={label} style={style}>{inner}</button>;
 }
 
 /* ---------- Badge ---------- */
@@ -251,13 +258,37 @@ export function Kbd({ children, className, style }: { children?: React.ReactNode
 
 /* ---------- Tabs ---------- */
 export interface TabItem { label: string; value?: string; icon?: IconName | string; href?: string }
-export interface TabsProps { items: Array<TabItem | string>; value?: string; defaultValue?: string; onChange?: (value: string) => void; variant?: 'segmented' | 'pill' | 'underline' | 'plain'; className?: string; style?: React.CSSProperties }
-export function Tabs({ items, value, defaultValue, onChange, variant = 'segmented', className, style }: TabsProps) {
+export interface TabsProps {
+  items: Array<TabItem | string>;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  variant?: 'segmented' | 'pill' | 'underline' | 'plain';
+  /** Accessible name. Used for the <nav> when items are links. */
+  label?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export function Tabs({ items, value, defaultValue, onChange, variant = 'segmented', label, className, style }: TabsProps) {
   const list = items.map((i) => (typeof i === 'string' ? { label: i, value: i } : { ...i, value: i.value ?? i.label }));
   const [inner, setInner] = React.useState(defaultValue ?? list[0]?.value);
   const current = value ?? inner;
+  const cls = cx('uis-tabs', variant !== 'plain' && `uis-tabs--${variant}`, className);
+  /* Items with href are page links (?tab=, routes): a <nav> of real <a>, the current one aria-current="page", in DOM order. */
+  if (list.some((t) => t.href)) {
+    return (
+      <nav aria-label={label} className={cls} style={style}>
+        {list.map((t) => {
+          const on = t.value === current;
+          const body = <>{t.icon ? <Icon name={t.icon} size={16} /> : null}{t.label}</>;
+          if (t.href) return <a key={t.value} className="uis-tab" href={t.href} aria-current={on ? 'page' : undefined} onClick={() => { setInner(t.value); onChange?.(t.value!); }}>{body}</a>;
+          return <button key={t.value} type="button" className="uis-tab" aria-pressed={on} onClick={() => { setInner(t.value); onChange?.(t.value!); }}>{body}</button>;
+        })}
+      </nav>
+    );
+  }
   return (
-    <div role="tablist" className={cx('uis-tabs', variant !== 'plain' && `uis-tabs--${variant}`, className)} style={style}>
+    <div role="tablist" aria-label={label} className={cls} style={style}>
       {list.map((t) => (
         <button key={t.value} type="button" role="tab" className="uis-tab" aria-selected={t.value === current}
           onClick={() => { setInner(t.value); onChange?.(t.value!); }}>
@@ -405,6 +436,8 @@ export interface MenuProps {
   items: MenuItem[];
   /** Accessible name of the menu. */
   label?: string;
+  /** Visible heading above the items (who is signed in, a workspace). Also names the menu. */
+  title?: React.ReactNode;
   /** Move focus to the first item on mount (menus opened from a button). Default false. */
   autoFocus?: boolean;
   /** Called on Escape, and after an item is chosen. */
@@ -412,13 +445,16 @@ export interface MenuProps {
   className?: string;
   style?: React.CSSProperties;
 }
-export function Menu({ items, label, autoFocus, onClose, className, style }: MenuProps) {
+export function Menu({ items, label, title, autoFocus, onClose, className, style }: MenuProps) {
   const ref = React.useRef<HTMLDivElement>(null);
+  const tid = React.useId();
+  const titled = title !== undefined && title !== null && title !== '';
   useOverlayFocus(ref, !!(autoFocus || onClose), { onEscape: onClose, initial: autoFocus ? 'first' : 'none' });
   /* Roving focus: one item is in the Tab order, arrows move between the rest. */
   const firstIdx = items.findIndex((it) => !it.separator && !it.disabled);
   return (
-    <div ref={ref} role="menu" aria-label={label} className={cx('uis-menu', className)} style={style} onKeyDown={menuKeys}>
+    <div ref={ref} role="menu" aria-label={titled ? undefined : label} aria-labelledby={titled ? tid : undefined} className={cx('uis-menu', className)} style={style} onKeyDown={menuKeys}>
+      {titled ? <div id={tid} role="presentation" className="uis-menu__title">{title}</div> : null}
       {items.map((it, i) => {
         if (it.separator) return <div key={i} role="separator" className="uis-menu__sep" />;
         const cls = cx('uis-menu__item', it.tone === 'danger' && 'uis-menu__item--danger');

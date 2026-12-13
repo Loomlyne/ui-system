@@ -15,7 +15,8 @@ Status: Phase 1 publish is done. `0.2.0` (themes rename, neutral default, tokens
 Quick: 261118 right-to-left safe ui.css shipped: PR #12 squash `2ee3522`, `0.3.3` of both packages published by OIDC in run `44285103323` (core shasum `cd96e115`, react `824ced54`, provenance signed); `latest` is `0.3.3`, verified by a clean install. Claude Design System synced (versions 44, 45). Never publish an existing version again
 Quick: 261209 fields and layout (0.4.0): notched field outline, FormRow, AppShell gutter, Page + content max, List toolbar. PR #13 squash `241f1e4`, shipped inside 0.4.1 (0.4.0 never published)
 Quick: 261209 Swapday gaps (0.4.1): account menu (sidebar + dock), logoHref, danger tone, Menu separator, focus/keyboard for Dialog/Drawer/Popover/Menu, Button loading, PageHeader sizes, dark logos, PR #14 squash `4c54fdf`. `0.4.1` of both packages published by OIDC in run `48356802201` (core shasum `dc6df342`, react `4ddd7b39`); `latest` is `0.4.1`, verified by a clean install. Claude Design System synced (versions 53, 54); canvas bundle v90, 0.4.1 state boards v91. Codex review after 2026-12-12 15:49, findings ship as 0.4.2. Never publish an existing version again
-Last activity: 2026-12-09 21:15 +0400 — 0.4.1 published, Claude Design and canvas synced
+Quick: 261214 UI System 0.4.2 (Swapday G-12..G-16, G-21): logo follows OS in auto mode, collapse toggle only with onCollapse, link tabs, accountMenuTitle, Button form/name/value, breadcrumb links. Built on `feat/uis-0.4.2` (stacked on #15), tests 16/16; review pending (providers out of quota until ~03:30), merge + publish wait for owner's word
+Last activity: 2026-12-14 01:00 +0400 — 0.4.2 built and tested, PR opened, review pending
 
 Progress: [░░░░░░░░░░] 0%
 

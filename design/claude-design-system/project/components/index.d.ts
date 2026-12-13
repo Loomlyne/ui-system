@@ -505,10 +505,6 @@ export interface LogoMarkProps {
     className?: string;
     style?: React.CSSProperties;
 }
-/**
- * Generated brand marks. They follow the system: the monogram's corners track
- * the roundness setting, and color follows either the text color or primary.
- */
 export declare function LogoMark(props: LogoMarkProps): React.JSX.Element | null;
 export interface LogoProps {
     variant?: LogoVariant;
@@ -647,6 +643,8 @@ export interface UISContextValue {
     /** @deprecated Use `tokens`. */
     theme: Tokens;
     brand: BrandConfig;
+    /** True when Root leaves the mode to the page (`vars={false}`): images follow the OS or `<html data-uis-mode>`. */
+    auto?: boolean;
 }
 export declare const UISContext: React.Context<UISContextValue>;
 export declare const useUIS: () => UISContextValue;
@@ -712,6 +710,8 @@ interface BaseBackProps {
     onAccount?: () => void;
     /** Start with the account menu open (static mockups and canvas boards). */
     accountMenuOpen?: boolean;
+    /** Heading at the top of the account menu, e.g. the signed-in email. */
+    accountMenuTitle?: React.ReactNode;
     className?: string;
     style?: React.CSSProperties;
 }
@@ -719,8 +719,12 @@ export interface AppSidebarProps extends BaseBackProps {
     workspace?: Workspace | null;
     search?: boolean | string;
     footer?: React.ReactNode;
+    /** Whether the sidebar is collapsed; sets the toggle's label and aria-expanded. Your app applies the layout. */
+    collapsed?: boolean;
+    /** Shows the collapse toggle in the head. Without it no toggle renders (never a dead control). */
+    onCollapse?: () => void;
 }
-export declare function AppSidebar({ sections, user, workspace, search, logoPlacement, logoVariant, logoHref, accountMenu, onAccount, accountMenuOpen, footer, className, style }: AppSidebarProps): React.JSX.Element;
+export declare function AppSidebar({ sections, user, workspace, search, logoPlacement, logoVariant, logoHref, accountMenu, accountMenuTitle, onAccount, accountMenuOpen, footer, collapsed, onCollapse, className, style }: AppSidebarProps): React.JSX.Element;
 export interface AppRailProps extends BaseBackProps {
     footerItems?: NavLink[];
     /** Label of an item whose tooltip is pinned open (for static mockups). */
@@ -738,7 +742,7 @@ export interface AppDockProps extends BaseBackProps {
     search?: boolean | string;
     tip?: string;
 }
-export declare function AppDock({ items, sections, user, search, tip, logoHref, accountMenu, onAccount, accountMenuOpen, className, style }: AppDockProps): React.JSX.Element;
+export declare function AppDock({ items, sections, user, search, tip, logoHref, accountMenu, accountMenuTitle, onAccount, accountMenuOpen, className, style }: AppDockProps): React.JSX.Element;
 export interface AppShellProps extends BaseBackProps {
     variant?: BackNav;
     workspace?: Workspace | null;
@@ -748,13 +752,22 @@ export interface AppShellProps extends BaseBackProps {
     tip?: string;
     /** Extra content for the slim header used by the dock layout. */
     header?: React.ReactNode;
+    /** Sidebar layout: collapsed state and toggle (see AppSidebar). */
+    collapsed?: boolean;
+    onCollapse?: () => void;
     children?: React.ReactNode;
 }
 export declare function AppShell({ variant, children, header, ...p }: AppShellProps): React.JSX.Element;
+/** A breadcrumb: plain text, or a link when it has href. */
+export type Crumb = string | {
+    label: string;
+    href?: string;
+};
 export interface PageHeaderProps {
     title: string;
     description?: string;
-    crumbs?: string[];
+    /** Breadcrumbs, top level first. Items with href link; the last one is the current page (text, aria-current="page"). */
+    crumbs?: Crumb[];
     actions?: React.ReactNode;
     /** Children render in the actions slot (handy from visual tools). */
     children?: React.ReactNode;
@@ -917,6 +930,11 @@ export interface ButtonProps extends Anchorish {
     /** Pending: keeps the label, shows a spinner, sets aria-busy and disables the button. */
     loading?: boolean;
     type?: 'button' | 'submit' | 'reset';
+    /** Id of the form this button submits, when it sits outside that form (a Dialog footer). */
+    form?: string;
+    /** Sent with the form as name=value when this button submits it. */
+    name?: string;
+    value?: string;
     label?: string;
     className?: string;
     style?: React.CSSProperties;
@@ -928,16 +946,18 @@ export declare function Spinner({ size, label, className, style }: {
     className?: string;
     style?: React.CSSProperties;
 }): React.JSX.Element;
-export declare function Button({ variant, tone, size, icon, iconRight, iconOnly, block, disabled, loading, type, label, href, onClick, target, className, style, children }: ButtonProps): React.JSX.Element;
+export declare function Button({ variant, tone, size, icon, iconRight, iconOnly, block, disabled, loading, type, form, name, value, label, href, onClick, target, className, style, children }: ButtonProps): React.JSX.Element;
 export interface IconButtonProps extends Anchorish {
     icon: IconName | string;
     label: string;
     count?: number | string;
     dot?: boolean;
+    /** For a button that shows or hides a region (a sidebar): sets aria-expanded. */
+    expanded?: boolean;
     className?: string;
     style?: React.CSSProperties;
 }
-export declare function IconButton({ icon, label, count, dot, href, onClick, className, style }: IconButtonProps): React.JSX.Element;
+export declare function IconButton({ icon, label, count, dot, expanded, href, onClick, className, style }: IconButtonProps): React.JSX.Element;
 export type Tone = 'neutral' | 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 export interface BadgeProps {
     tone?: Tone;
@@ -1053,10 +1073,12 @@ export interface TabsProps {
     defaultValue?: string;
     onChange?: (value: string) => void;
     variant?: 'segmented' | 'pill' | 'underline' | 'plain';
+    /** Accessible name. Used for the <nav> when items are links. */
+    label?: string;
     className?: string;
     style?: React.CSSProperties;
 }
-export declare function Tabs({ items, value, defaultValue, onChange, variant, className, style }: TabsProps): React.JSX.Element;
+export declare function Tabs({ items, value, defaultValue, onChange, variant, label, className, style }: TabsProps): React.JSX.Element;
 export declare function Tooltip({ children, className, style }: {
     children?: React.ReactNode;
     className?: string;
@@ -1141,6 +1163,8 @@ export interface MenuProps {
     items: MenuItem[];
     /** Accessible name of the menu. */
     label?: string;
+    /** Visible heading above the items (who is signed in, a workspace). Also names the menu. */
+    title?: React.ReactNode;
     /** Move focus to the first item on mount (menus opened from a button). Default false. */
     autoFocus?: boolean;
     /** Called on Escape, and after an item is chosen. */
@@ -1148,7 +1172,7 @@ export interface MenuProps {
     className?: string;
     style?: React.CSSProperties;
 }
-export declare function Menu({ items, label, autoFocus, onClose, className, style }: MenuProps): React.JSX.Element;
+export declare function Menu({ items, label, title, autoFocus, onClose, className, style }: MenuProps): React.JSX.Element;
 export declare function Chips({ items, className, style }: {
     items: Array<{
         label: string;

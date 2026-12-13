@@ -7,6 +7,8 @@ export interface UISContextValue {
   /** @deprecated Use `tokens`. */
   theme: Tokens;
   brand: BrandConfig;
+  /** True when Root leaves the mode to the page (`vars={false}`): images follow the OS or `<html data-uis-mode>`. */
+  auto?: boolean;
 }
 
 const fallback: UISContextValue = (() => {
